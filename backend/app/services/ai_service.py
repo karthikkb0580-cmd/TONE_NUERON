@@ -9,6 +9,7 @@ from backend.app.database.session import SessionLocal
 from backend.app.schemas.ai import AIRequest, MLRequest, AIFeature
 from backend.app.services.ml_client import call_ml_service
 from backend.app.services.analytics_service import record_usage
+from backend.app.intelligence.privacy_guard import mask_pii
 
 
 logger = logging.getLogger("tone_neuron.ai")
@@ -95,10 +96,22 @@ async def process_ai_request(
 
     try:
 
+        payload = data.model_dump()
+
+        payload["text"] = mask_pii(
+            payload["text"]
+        ).masked_text
+
+        if payload.get("context"):
+
+            payload["context"] = mask_pii(
+                payload["context"]
+            ).masked_text
+
         result = await call_ml_service(
             MLRequest(
                 feature=feature,
-                **data.model_dump(),
+                **payload,
             )
         )
 
