@@ -24,8 +24,10 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
-    RESEND_API_KEY: str
-    EMAIL_FROM: str = "onboarding@resend.dev"
+    RESEND_API_KEY: str | None = None
+    BREVO_API_KEY: str
+    EMAIL_FROM: str
+    EMAIL_FROM_NAME: str = "Tone Neuron"
 
     OTP_EXPIRE_MINUTES: int = 3
     OTP_MAX_ATTEMPTS: int = 5
