@@ -1,0 +1,32 @@
+version: 1
+
+thresholds:
+  toxicity_medium: 0.45
+  toxicity_high: 0.85
+
+channels:
+  email:
+    high: hold
+    medium: suggest
+    low: allow
+
+  chat:
+    high: hold
+    medium: suggest
+    low: allow
+
+  meeting:
+    high: suggest
+    medium: suggest
+    low: allow
+
+  playground:
+    high: suggest
+    medium: suggest
+    low: allow
+
+mascot:
+  allow: neutral
+  suggest: thinking
+  hold: alert
+  unavailable: worried
