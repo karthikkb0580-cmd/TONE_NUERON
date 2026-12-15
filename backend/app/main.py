@@ -102,3 +102,7 @@ app.include_router(ai_router)
 from backend.app.api.readiness import router as readiness_router
 
 app.include_router(readiness_router)
+
+from backend.app.api.analysis import router as analysis_router
+
+app.include_router(analysis_router)
