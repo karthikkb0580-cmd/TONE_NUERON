@@ -105,3 +105,10 @@ frontend/dist/
 frontend/.env
 frontend/.env.*
 !frontend/.env.example
+.venv-ml/
+.venv-ml312/
+.hf_cache/
+*.safetensors
+*.pt
+*.pth
+*.onnx

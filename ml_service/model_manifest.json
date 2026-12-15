@@ -1,0 +1,64 @@
+{
+  "toxicity": {
+    "repo": "unitary/toxic-bert",
+    "revision": "4d6c22e74ba2fdd26bc4f7238f50766b045a0d94",
+    "task": "multilabel",
+    "max_length": 512,
+    "format": "safetensors",
+    "experimental": false,
+    "license": [
+      "apache-2.0"
+    ],
+    "production_approved": false,
+    "status": "downloaded"
+  },
+  "sarcasm": {
+    "repo": "vyshnav112233/distilbert-base-sarcasm",
+    "revision": "838f3df0e4558e23fbc763136f7e4de722892c0d",
+    "task": "multiclass",
+    "max_length": 64,
+    "format": "safetensors",
+    "experimental": true,
+    "license": [
+      "apache-2.0"
+    ],
+    "production_approved": false,
+    "status": "downloaded"
+  },
+  "irony": {
+    "repo": "cardiffnlp/twitter-roberta-base-irony",
+    "status": "failed",
+    "error": "[WinError 1314] A required privilege is not held by the client: '..\\\\..\\\\blobs\\\\a5639716da41ccd4c1f823d68ac6fff4081f5ec1' -> 'E:\\\\TONE_NUERON\\\\.hf_cache\\\\hub\\\\models--cardiffnlp--twitter-roberta-base-irony\\\\snapshots\\\\0afc3e5d9e3a7c01e5bb4a52605abad22cae3c7e\\\\config.json'"
+  },
+  "sentiment": {
+    "repo": "cardiffnlp/twitter-roberta-base-sentiment-latest",
+    "status": "failed",
+    "error": "[WinError 1314] A required privilege is not held by the client: '..\\\\..\\\\blobs\\\\3faa0716a133258165231ef4d799dca80ef885fc' -> 'E:\\\\TONE_NUERON\\\\.hf_cache\\\\hub\\\\models--cardiffnlp--twitter-roberta-base-sentiment-latest\\\\snapshots\\\\b995b77f45ae7ed76649b47d04952ec8be9f3591\\\\README.md'"
+  },
+  "emotion": {
+    "repo": "SamLowe/roberta-base-go_emotions",
+    "revision": "d75048347613a25d77de8cf6412eaae9fa7b26be",
+    "task": "multilabel",
+    "max_length": 512,
+    "format": "safetensors",
+    "experimental": false,
+    "license": [
+      "mit"
+    ],
+    "production_approved": false,
+    "status": "downloaded"
+  },
+  "context": {
+    "repo": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+    "revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
+    "task": "nli",
+    "max_length": 512,
+    "format": "safetensors",
+    "experimental": false,
+    "license": [
+      "mit"
+    ],
+    "production_approved": false,
+    "status": "downloaded"
+  }
+}
