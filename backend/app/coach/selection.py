@@ -1,14 +1,15 @@
 from collections import Counter
-from datetime import timedelta, timezone
+from datetime import UTC, timedelta
 
 from sqlalchemy import select
 
 from backend.app.models.coach import Lesson, MistakePattern, Situation
+
 from .settings import RULES
 
 
 def utc(value):
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 def week_start(when):
@@ -19,9 +20,11 @@ def weekly_counts(db, user_id, when):
     start = week_start(when)
     previous = start - timedelta(weeks=1)
     current_counts, previous_counts = Counter(), Counter()
-    events = db.execute(select(Lesson.pattern, Lesson.created_at).filter_by(
-        user_id=user_id, type="fix_it"
-    ).where(Lesson.created_at >= previous, Lesson.created_at <= when))
+    events = db.execute(
+        select(Lesson.pattern, Lesson.created_at)
+        .filter_by(user_id=user_id, type="fix_it")
+        .where(Lesson.created_at >= previous, Lesson.created_at <= when)
+    )
     for name, created in events:
         (current_counts if utc(created).date() >= start else previous_counts)[name] += 1
     return current_counts, previous_counts
@@ -29,11 +32,21 @@ def weekly_counts(db, user_id, when):
 
 def score(frequency, days_since, upcoming, mastered):
     recency = max(0, 1 - max(0, days_since) / RULES["recency_days"])
-    inputs = dict(frequency=frequency, recency=recency,
-                  upcoming_match=int(upcoming), mastered=int(mastered))
-    parts = {key: round(value * RULES["weights"][key] * (-1 if key == "mastered" else 1), 4)
-             for key, value in inputs.items()}
-    return {"total": round(sum(parts.values()), 4), "inputs": inputs, "contributions": parts}
+    inputs = {
+        "frequency": frequency,
+        "recency": recency,
+        "upcoming_match": int(upcoming),
+        "mastered": int(mastered),
+    }
+    parts = {
+        key: round(value * RULES["weights"][key] * (-1 if key == "mastered" else 1), 4)
+        for key, value in inputs.items()
+    }
+    return {
+        "total": round(sum(parts.values()), 4),
+        "inputs": inputs,
+        "contributions": parts,
+    }
 
 
 def difficulty(previous, passed, skips, preference):
@@ -49,9 +62,16 @@ def difficulty(previous, passed, skips, preference):
 
 
 def upcoming(db, uid, when):
-    return db.scalars(select(Situation).filter_by(user_id=uid).where(
-        Situation.date.between(when.date(), when.date() + timedelta(days=RULES["prep_days"]))
-    ).order_by(Situation.date, Situation.id)).all()
+    return db.scalars(
+        select(Situation)
+        .filter_by(user_id=uid)
+        .where(
+            Situation.date.between(
+                when.date(), when.date() + timedelta(days=RULES["prep_days"])
+            )
+        )
+        .order_by(Situation.date, Situation.id)
+    ).all()
 
 
 def ranking(db, uid, when):
@@ -60,10 +80,15 @@ def ranking(db, uid, when):
     patterns = db.scalars(select(MistakePattern).filter_by(user_id=uid)).all()
     scores = {}
     for pattern in patterns:
-        age = (when - utc(pattern.last_seen)).total_seconds() / timedelta(days=1).total_seconds()
-        scores[pattern.pattern] = score(counts[pattern.pattern], age,
-                                        any(s.pattern == pattern.pattern for s in meetings),
-                                        pattern.mastered)
+        age = (when - utc(pattern.last_seen)).total_seconds() / timedelta(
+            days=1
+        ).total_seconds()
+        scores[pattern.pattern] = score(
+            counts[pattern.pattern],
+            age,
+            any(s.pattern == pattern.pattern for s in meetings),
+            pattern.mastered,
+        )
     for meeting in meetings:
         scores.setdefault(meeting.pattern, score(0, RULES["recency_days"], True, False))
     return counts, meetings, scores
@@ -85,12 +110,28 @@ def candidates(db, uid, when, counts, meetings, scores):
 
 def choose(db, uid, when, scores):
     # Resolve ties in favor of scheduled preparation, then weekly review.
-    pending = db.scalars(select(Lesson).filter_by(user_id=uid, status="new")
-                         .where(Lesson.pattern.in_(scores))).all()
-    valid = [item for item in pending if
-             (item.type != "pattern" or utc(item.created_at).date() >= week_start(when))
-             and (item.type != "prep" or db.get(Situation, item.situation_id).date >= when.date())]
-    return max(valid, key=lambda item: (
-        scores[item.pattern]["total"], item.type == "prep", item.type == "pattern",
-        item.created_at, str(item.id)
-    ), default=None)
+    pending = db.scalars(
+        select(Lesson)
+        .filter_by(user_id=uid, status="new")
+        .where(Lesson.pattern.in_(scores))
+    ).all()
+    valid = [
+        item
+        for item in pending
+        if (item.type != "pattern" or utc(item.created_at).date() >= week_start(when))
+        and (
+            item.type != "prep"
+            or db.get(Situation, item.situation_id).date >= when.date()
+        )
+    ]
+    return max(
+        valid,
+        key=lambda item: (
+            scores[item.pattern]["total"],
+            item.type == "prep",
+            item.type == "pattern",
+            utc(item.created_at),
+            str(item.id),
+        ),
+        default=None,
+    )

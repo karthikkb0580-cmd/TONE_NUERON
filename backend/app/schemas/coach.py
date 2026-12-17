@@ -35,7 +35,10 @@ class ProfilePatch(Input):
 
     @model_validator(mode="after")
     def required_fields(self):
-        if any(getattr(self, k) is None for k in self.model_fields_set - {"recipient_culture"}):
+        if any(
+            getattr(self, k) is None
+            for k in self.model_fields_set - {"recipient_culture"}
+        ):
             raise ValueError("Only recipient_culture can be cleared.")
         return self
 
@@ -56,8 +59,14 @@ class Decision(Input):
     confirmed: Literal[True]
 
 
+class ExamplePatch(Input):
+    text: str | None = Field(min_length=1, max_length=2000)
+
+
 class Completion(Input):
-    answers: list[Annotated[StrictInt, Field(ge=0, le=1)]] = Field(default_factory=list, max_length=2)
+    answers: list[Annotated[StrictInt, Field(ge=0, le=1)]] = Field(
+        default_factory=list, max_length=2
+    )
     skip: bool = False
 
     @model_validator(mode="after")

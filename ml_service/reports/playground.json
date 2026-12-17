@@ -1,0 +1,206 @@
+{
+  "started": "2026-12-17T13:23:18.377828+00:00",
+  "models": {
+    "sentiment": {
+      "dataset": "cardiffnlp/tweet_eval",
+      "revision": "b995b77f45ae7ed76649b47d04952ec8be9f3591",
+      "total": 300,
+      "skipped": 0,
+      "failed": 0,
+      "expected": {
+        "neutral": 138,
+        "positive": 66,
+        "negative": 96
+      },
+      "predictions": {
+        "negative": 113,
+        "neutral": 121,
+        "positive": 66
+      },
+      "confusion": {
+        "neutral -> negative": 34,
+        "neutral -> neutral": 89,
+        "positive -> positive": 50,
+        "negative -> neutral": 19,
+        "negative -> negative": 76,
+        "neutral -> positive": 15,
+        "negative -> positive": 1,
+        "positive -> negative": 3,
+        "positive -> neutral": 13
+      },
+      "correct": 215,
+      "accuracy": 0.7166666666666667,
+      "majority": 0.46
+    },
+    "irony": {
+      "dataset": "cardiffnlp/tweet_eval",
+      "revision": "0afc3e5d9e3a7c01e5bb4a52605abad22cae3c7e",
+      "total": 300,
+      "skipped": 0,
+      "failed": 0,
+      "expected": {
+        "non_irony": 181,
+        "irony": 119
+      },
+      "predictions": {
+        "non_irony": 211,
+        "irony": 89
+      },
+      "confusion": {
+        "non_irony -> non_irony": 152,
+        "irony -> irony": 60,
+        "irony -> non_irony": 59,
+        "non_irony -> irony": 29
+      },
+      "correct": 212,
+      "accuracy": 0.7066666666666667,
+      "majority": 0.6033333333333334
+    },
+    "emotion": {
+      "dataset": "google-research-datasets/go_emotions",
+      "revision": "d75048347613a25d77de8cf6412eaae9fa7b26be",
+      "total": 300,
+      "skipped": 0,
+      "failed": 0,
+      "expected": {
+        "sadness": 10,
+        "admiration": 19,
+        "excitement": 2,
+        "gratitude": 19,
+        "neutral": 115,
+        "remorse": 7,
+        "annoyance": 18,
+        "disapproval": 16,
+        "amusement": 14,
+        "love": 12,
+        "desire": 6,
+        "curiosity": 10,
+        "fear": 11,
+        "confusion": 8,
+        "optimism": 12,
+        "approval": 11,
+        "caring": 10,
+        "joy": 8,
+        "surprise": 9,
+        "disappointment": 5,
+        "realization": 8,
+        "anger": 8,
+        "disgust": 10,
+        "embarrassment": 2,
+        "nervousness": 1,
+        "pride": 1
+      },
+      "predictions": {
+        "remorse": 10,
+        "admiration": 17,
+        "optimism": 4,
+        "gratitude": 18,
+        "neutral": 120,
+        "sadness": 7,
+        "amusement": 16,
+        "desire": 5,
+        "fear": 8,
+        "disgust": 5,
+        "confusion": 8,
+        "love": 11,
+        "approval": 11,
+        "curiosity": 10,
+        "realization": 4,
+        "surprise": 7,
+        "disapproval": 11,
+        "annoyance": 7,
+        "disappointment": 3,
+        "caring": 5,
+        "anger": 6,
+        "embarrassment": 2,
+        "joy": 3,
+        "nervousness": 2
+      },
+      "confusion": {},
+      "correct": 198,
+      "accuracy": 0.66,
+      "majority": 0.38333333333333336,
+      "micro_f1": 0.6163723916532905
+    },
+    "context": {
+      "dataset": "stanfordnlp/snli",
+      "revision": "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
+      "total": 296,
+      "skipped": 4,
+      "failed": 0,
+      "expected": {
+        "neutral": 95,
+        "entailment": 103,
+        "contradiction": 98
+      },
+      "predictions": {
+        "neutral": 92,
+        "entailment": 105,
+        "contradiction": 99
+      },
+      "confusion": {
+        "neutral -> neutral": 79,
+        "entailment -> entailment": 98,
+        "contradiction -> contradiction": 90,
+        "contradiction -> neutral": 8,
+        "entailment -> neutral": 5,
+        "neutral -> contradiction": 9,
+        "neutral -> entailment": 7
+      },
+      "correct": 267,
+      "accuracy": 0.902027027027027,
+      "majority": 0.34797297297297297
+    },
+    "toxicity": {
+      "dataset": "google/civil_comments",
+      "revision": "4d6c22e74ba2fdd26bc4f7238f50766b045a0d94",
+      "total": 300,
+      "skipped": 0,
+      "failed": 0,
+      "expected": {
+        "clear": 274,
+        "flagged": 26
+      },
+      "predictions": {
+        "clear": 282,
+        "flagged": 18
+      },
+      "confusion": {
+        "clear -> clear": 267,
+        "flagged -> flagged": 11,
+        "flagged -> clear": 15,
+        "clear -> flagged": 7
+      },
+      "correct": 278,
+      "accuracy": 0.9266666666666666,
+      "majority": 0.9133333333333333,
+      "threshold": 0.45
+    },
+    "sarcasm": {
+      "dataset": "Local synthetic examples",
+      "revision": "838f3df0e4558e23fbc763136f7e4de722892c0d",
+      "total": 30,
+      "skipped": 0,
+      "failed": 0,
+      "expected": {
+        "label_0": 15,
+        "label_1": 15
+      },
+      "predictions": {
+        "label_0": 29,
+        "label_1": 1
+      },
+      "confusion": {
+        "label_0 -> label_0": 15,
+        "label_1 -> label_0": 14,
+        "label_1 -> label_1": 1
+      },
+      "correct": null,
+      "accuracy": null,
+      "majority": 0.5,
+      "label_mapping_verified": false,
+      "correct_if_label_1_positive": 16,
+      "correct_if_label_0_positive": 14
+    }
+  }
+}

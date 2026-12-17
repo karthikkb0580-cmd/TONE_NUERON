@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tone Neuron · Model playground</title>
+  <link rel="stylesheet" href="/ui/style.css">
+  <link rel="icon" href="/ui/mark.svg">
+  <script src="/ui/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><img src="/ui/mark.svg" alt="" width="33" height="33">Tone Neuron</div>
+  <nav aria-label="Workspace">
+    <button id="labBtn" aria-pressed="true"><i data-icon="tune"></i>Playground</button>
+    <button id="benchBtn" aria-pressed="false"><i data-icon="chart"></i>Benchmarks</button>
+  </nav>
+  <div class="service"><span id="online" role="status">Connecting</span>
+    <button class="icon" id="theme" aria-label="Switch color theme" title="Switch color theme"><i data-icon="sun"></i></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Model playground</h1><p id="subtitle">Test a message against your local language models.</p></div>
+    <svg id="wave" viewBox="0 0 480 136" aria-hidden="true"></svg>
+  </div>
+  <section id="lab" aria-label="Playground">
+    <div class="columns">
+    <div class="panel compose">
+      <div class="top"><h2><i data-icon="edit"></i>Message</h2>
+        <button class="subtle" id="clear"><i data-icon="trash"></i>Clear</button>
+      </div>
+      <div class="fields">
+        <div class="editor">
+          <textarea id="message" aria-label="Message" maxlength="2000" placeholder="Write or paste a message here…" rows="5"></textarea>
+          <div class="meta"><span>English</span><span id="length"></span></div>
+        </div>
+        <div class="examples" aria-label="Example messages"><span>Try</span>
+          <button data-sample="0">Appreciation</button><button data-sample="1">Sarcasm</button><button data-sample="2">Conflict</button>
+        </div>
+        <div class="claim-label"><label for="claim">Context claim</label>
+          <button class="info" id="explain" aria-label="Explain the context claim" aria-expanded="false" aria-controls="hint"><i data-icon="info"></i></button>
+          <span>Optional</span>
+        </div>
+        <p id="hint" hidden>Context checks whether your message supports or contradicts this sentence. Clear it to skip the check.</p>
+        <input id="claim" placeholder="A statement to check against the message" maxlength="500" />
+        <button id="analyze" disabled><i data-icon="pulse"></i><span>Analyze message</span><kbd>Ctrl ↵</kbd></button>
+        <div class="local"><i data-icon="lock"></i>Runs locally · Messages aren’t saved</div>
+      </div>
+    </div>
+    <div class="panel results">
+      <div class="top"><h2><i data-icon="chart"></i>Model results</h2><span id="timing" role="status"></span></div>
+      <div id="results"></div>
+      <div class="foot"><i data-icon="info"></i><span>Scores are uncalibrated. Expand a model to see its labels.</span></div>
+    </div>
+    </div>
+    <div id="protect" class="panel" role="status" hidden></div>
+    <div id="notice" role="alert" hidden></div>
+  </section>
+  <section id="bench" hidden aria-label="Benchmarks">
+    <div class="panel"><div class="top"><h2><i data-icon="chart"></i>Evaluation results</h2>
+      <button class="subtle" id="refresh"><i data-icon="refresh"></i>Refresh</button></div>
+      <div id="metrics"></div>
+    </div>
+    <p class="note" id="method"></p>
+  </section>
+</main>
+</body>
+</html>

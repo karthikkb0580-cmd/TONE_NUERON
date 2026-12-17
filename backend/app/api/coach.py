@@ -7,16 +7,37 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.app.api.auth import get_current_user
-from backend.app.coach.generation import TEMPLATES, create_lesson, expire_examples, masked, present
+from backend.app.coach.generation import (
+    TEMPLATES,
+    create_lesson,
+    expire_examples,
+    masked,
+    present,
+    suggested_example,
+)
 from backend.app.coach.privacy import clean, snapshot
 from backend.app.coach.progress import complete, weekly
 from backend.app.coach.selection import candidates, choose, ranking
 from backend.app.coach.settings import RULES
 from backend.app.coach.tracking import record, verify
 from backend.app.database.session import get_db
-from backend.app.models.coach import CoachProfile, Lesson, MistakePattern, Progress, Situation, now
+from backend.app.models.coach import (
+    CoachProfile,
+    Lesson,
+    MistakePattern,
+    Progress,
+    Situation,
+    now,
+)
 from backend.app.models.user import User
-from backend.app.schemas.coach import Completion, Decision, Onboarding, ProfilePatch, SituationInput
+from backend.app.schemas.coach import (
+    Completion,
+    Decision,
+    ExamplePatch,
+    Onboarding,
+    ProfilePatch,
+    SituationInput,
+)
 
 DB = Annotated[Session, Depends(get_db)]
 Current = Annotated[User, Depends(get_current_user)]
@@ -30,7 +51,9 @@ router = APIRouter(prefix="/coach", tags=["Coach"], dependencies=[Depends(privat
 
 
 def enrolled(db: DB, user: Current):
-    profile = db.scalar(select(CoachProfile).filter_by(user_id=user.id).with_for_update())
+    profile = db.scalar(
+        select(CoachProfile).filter_by(user_id=user.id).with_for_update()
+    )
     if not profile:
         raise HTTPException(404, "Complete coaching onboarding first.")
     expire_examples(db, now(), user.id)
@@ -78,9 +101,36 @@ def forget(db: DB, profile: Profile):
     return save(db, {"deleted": True})
 
 
+@router.patch("/lessons/{lesson_id}/example")
+def edit_example(lesson_id: UUID, data: ExamplePatch, db: DB, profile: Profile):
+    row = db.scalar(select(Lesson).filter_by(id=lesson_id, user_id=profile.user_id))
+    if row is None or not row.bad_example:
+        raise HTTPException(404, "No retained example for this lesson.")
+    # Update copied excerpts without extending their original retention window.
+    matches = db.scalars(
+        select(Lesson).filter_by(
+            user_id=profile.user_id,
+            source_event_id=row.source_event_id,
+            bad_example=row.bad_example,
+        )
+    ).all()
+    for item in matches:
+        item.bad_example = (
+            masked(data.text)[: RULES["excerpt_length"]] if data.text else None
+        )
+        item.better_example = suggested_example(
+            TEMPLATES[item.pattern], item.bad_example
+        )
+        if not item.bad_example:
+            item.expires_at = None
+    return save(db, {"updated": len(matches)})
+
+
 @router.delete("/patterns/{pattern_id}")
 def forget_pattern(pattern_id: UUID, db: DB, profile: Profile):
-    row = db.scalar(select(MistakePattern).filter_by(id=pattern_id, user_id=profile.user_id))
+    row = db.scalar(
+        select(MistakePattern).filter_by(id=pattern_id, user_id=profile.user_id)
+    )
     if not row:
         raise HTTPException(404, "Pattern not found.")
     db.execute(delete(Lesson).filter_by(user_id=profile.user_id, pattern=row.pattern))
@@ -88,7 +138,7 @@ def forget_pattern(pattern_id: UUID, db: DB, profile: Profile):
     return save(db, {"deleted": True})
 
 
-def write_situation(db, profile, data, row):
+def write_situation(db, data, row):
     if data.date < now().date():
         raise HTTPException(422, "Choose today or a future date.")
     fields = clean(data.model_dump())
@@ -105,11 +155,13 @@ def write_situation(db, profile, data, row):
 
 @router.post("/situations", status_code=201)
 def add_situation(data: SituationInput, db: DB, profile: Profile):
-    return write_situation(db, profile, data, Situation(user_id=profile.user_id))
+    return write_situation(db, data, Situation(user_id=profile.user_id))
 
 
 def owned_situation(db, profile, situation_id):
-    row = db.scalar(select(Situation).filter_by(user_id=profile.user_id, id=situation_id))
+    row = db.scalar(
+        select(Situation).filter_by(user_id=profile.user_id, id=situation_id)
+    )
     if not row:
         raise HTTPException(404, "Situation not found.")
     return row
@@ -118,8 +170,12 @@ def owned_situation(db, profile, situation_id):
 @router.put("/situations/{situation_id}")
 def edit_situation(situation_id: UUID, data: SituationInput, db: DB, profile: Profile):
     row = owned_situation(db, profile, situation_id)
-    db.execute(delete(Lesson).filter_by(user_id=profile.user_id, situation_id=row.id, status="new"))
-    return write_situation(db, profile, data, row)
+    db.execute(
+        delete(Lesson).filter_by(
+            user_id=profile.user_id, situation_id=row.id, status="new"
+        )
+    )
+    return write_situation(db, data, row)
 
 
 @router.delete("/situations/{situation_id}")
@@ -135,12 +191,35 @@ def feedback(data: Decision, db: DB, profile: Profile):
     items = []
     for name in patterns:
         old, key = record(db, uid, event, name, when)
-        items.append(old or create_lesson(db, profile, when, key, "fix_it", name,
-                                          event=event, action=data.action, text=data.text))
+        items.append(
+            old
+            or create_lesson(
+                db,
+                profile,
+                when,
+                key,
+                "fix_it",
+                name,
+                event=event,
+                action=data.action,
+                text=data.text,
+            )
+        )
     _, _, scores = ranking(db, uid, when)
-    transient = masked(data.text)[:RULES["excerpt_length"]] if not profile.retention_days else None
-    return save(db, {"lessons": [present(db, profile, item, scores[item.pattern], transient=transient)
-                                 for item in items]})
+    transient = (
+        masked(data.text)[: RULES["excerpt_length"]]
+        if not profile.retention_days
+        else None
+    )
+    return save(
+        db,
+        {
+            "lessons": [
+                present(db, profile, item, scores[item.pattern], transient=transient)
+                for item in items
+            ]
+        },
+    )
 
 
 @router.get("/next-lesson")

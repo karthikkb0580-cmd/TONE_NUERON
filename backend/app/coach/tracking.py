@@ -1,7 +1,8 @@
 """Bind an explicit coaching decision to one real, flagged Protect event."""
+
+import hmac
 from datetime import timedelta
 from hashlib import sha256
-import hmac
 from uuid import UUID
 
 import jwt
@@ -10,7 +11,10 @@ from sqlalchemy import select
 
 from backend.app.core.config import settings
 from backend.app.models.coach import Lesson, MistakePattern, now
-from backend.app.schemas.communication import CommunicationRequest, CommunicationResponse
+from backend.app.schemas.communication import (
+    CommunicationRequest,
+    CommunicationResponse,
+)
 
 from .settings import RULES
 
@@ -25,19 +29,30 @@ def receipt(user_id: UUID, draft: CommunicationRequest, result: CommunicationRes
     if result.status != "completed" or result.action not in ("hold", "suggest"):
         return None
     flags = result.risk.rudeness_indicators or ["elevated_score"]
-    patterns = sorted({RULES["flags"][flag] for flag in flags if flag in RULES["flags"]})
+    patterns = sorted(
+        {RULES["flags"][flag] for flag in flags if flag in RULES["flags"]}
+    )
     if not patterns:
         return None
-    return jwt.encode({
-        "sub": str(user_id), "aud": "coach", "event": str(result.event_id),
-        "digest": fingerprint(result.event_id, draft.text), "patterns": patterns,
-        "exp": now() + timedelta(minutes=RULES["receipt_minutes"]),
-    }, _KEY, algorithm="HS256")
+    return jwt.encode(
+        {
+            "sub": str(user_id),
+            "aud": "coach",
+            "event": str(result.event_id),
+            "digest": fingerprint(result.event_id, draft.text),
+            "patterns": patterns,
+            "exp": now() + timedelta(minutes=RULES["receipt_minutes"]),
+        },
+        _KEY,
+        algorithm="HS256",
+    )
 
 
 def verify(user_id, feedback):
     try:
-        data = jwt.decode(feedback.receipt, _KEY, algorithms=["HS256"], audience="coach")
+        data = jwt.decode(
+            feedback.receipt, _KEY, algorithms=["HS256"], audience="coach"
+        )
         if data["sub"] == str(user_id) and hmac.compare_digest(
             data["digest"], fingerprint(data["event"], feedback.text)
         ):

@@ -26,12 +26,18 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install fastapi pydantic pyyaml pytest
+          python -m pip install -r requirements.txt pytest
 
       - name: Compile Python files
         run: |
           python -m compileall -q backend ml_service
 
-      - name: Run intelligence tests
+      - name: Run intelligence and isolated Coach tests
+        env:
+          POSTGRES_PASSWORD: unused-in-memory
+          JWT_SECRET_KEY: test-only-key-for-isolated-coach-tests
+          ML_SERVICE_API_KEY: test-only
+          BREVO_API_KEY: test-only
+          EMAIL_FROM: coach@example.org
         run: |
-          python -m pytest tests/intelligence -v
+          python -m pytest tests/intelligence tests/coach -v

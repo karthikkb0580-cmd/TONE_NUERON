@@ -1,5 +1,6 @@
 """Coach data is isolated from the account's public profile."""
-from datetime import date, datetime, timezone
+
+from datetime import UTC, date, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import JSON, DateTime, ForeignKey, UniqueConstraint
@@ -9,12 +10,14 @@ from backend.app.database.session import Base
 
 
 def now():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class CoachProfile(Base):
     __tablename__ = "coach_profiles"
-    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     role: Mapped[str]
     goal: Mapped[str]
     languages: Mapped[list] = mapped_column(JSON)
@@ -27,7 +30,9 @@ class CoachProfile(Base):
 
 class Owned:
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    user_id: Mapped[UUID] = mapped_column(ForeignKey("coach_profiles.user_id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("coach_profiles.user_id", ondelete="CASCADE"), index=True
+    )
 
 
 class MistakePattern(Owned, Base):
@@ -57,7 +62,9 @@ class Lesson(Owned, Base):
     pattern: Mapped[str]
     source_event_id: Mapped[UUID | None]
     action: Mapped[str | None]
-    situation_id: Mapped[UUID | None] = mapped_column(ForeignKey("coach_upcoming_situations.id", ondelete="CASCADE"))
+    situation_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("coach_upcoming_situations.id", ondelete="CASCADE")
+    )
     difficulty: Mapped[int]
     status: Mapped[str] = mapped_column(default="new")
     explanation: Mapped[str]
@@ -70,7 +77,9 @@ class Lesson(Owned, Base):
 
 class QuizResult(Owned, Base):
     __tablename__ = "coach_quiz_results"
-    lesson_id: Mapped[UUID] = mapped_column(ForeignKey("coach_lessons.id", ondelete="CASCADE"), index=True)
+    lesson_id: Mapped[UUID] = mapped_column(
+        ForeignKey("coach_lessons.id", ondelete="CASCADE"), index=True
+    )
     score: Mapped[float]
     passed: Mapped[bool]
     attempted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -78,7 +87,9 @@ class QuizResult(Owned, Base):
 
 class Progress(Base):
     __tablename__ = "coach_progress"
-    user_id: Mapped[UUID] = mapped_column(ForeignKey("coach_profiles.user_id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("coach_profiles.user_id", ondelete="CASCADE"), primary_key=True
+    )
     xp: Mapped[int] = mapped_column(default=0)
     streak_days: Mapped[int] = mapped_column(default=0)
     last_active_date: Mapped[date | None]

@@ -1,4 +1,9 @@
 too_blunt:
+  openings:
+    "stop wasting time. ": "Could you please {request}?"
+    "do it now. ": "Could we agree on the timing? {rest}"
+    "as i already explained, ": "Just to clarify, {rest}"
+    "read it properly": "Could you review the details{rest}"
   fix_it: Try turning the command into a request with a clear deadline.
   pattern: Compare the opening verbs in your recent requests. Which ones give the reader a choice?
   prep: Practice a direct request that leaves room for a timing conflict.

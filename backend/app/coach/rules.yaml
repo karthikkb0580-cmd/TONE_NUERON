@@ -31,3 +31,13 @@ situations:
   interview: long_opening
   review: blame
   default: vague_request
+prep_context:
+  client_call:
+    phrase: "Before we finish, could we confirm the next step and its owner?"
+    avoid: "Closing the call without confirming who will follow up"
+  interview:
+    phrase: "Would you like a brief example from my work as {role}?"
+    avoid: "Assuming the interviewer knows your project background"
+  review:
+    phrase: "Could we compare the outcome with the goal we agreed on?"
+    avoid: "Treating one result as a judgment about a person"
