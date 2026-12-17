@@ -14,6 +14,7 @@ RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --no-deps /
 RUN --mount=type=cache,target=/root/.cache/pip python -m pip install --timeout 120 --retries 5 -r requirements.txt
 
 COPY backend ./backend
+COPY ml_service/app/providers/base.py ./ml_service/app/providers/base.py
 COPY alembic.ini .
 
 EXPOSE 8000

@@ -1,0 +1,37 @@
+profiles:
+  - role: Project coordinator
+    goal: Request updates without adding pressure
+    recipients: [clients]
+    languages: [English, Kannada]
+    preferred_lesson_length: short
+  - role: Engineering lead
+    goal: Give constructive review feedback
+    recipients: [engineers, managers]
+    languages: [English, Hindi]
+    preferred_lesson_length: standard
+  - role: Student
+    goal: Open interviews with a concise example
+    recipients: [interviewers]
+    languages: [English, Tamil]
+    preferred_lesson_length: long
+examples:
+  - [0, too_blunt, "Stop wasting time. Send the report to demo@example.org today."]
+  - [0, too_blunt, "Do it now. We need the update."]
+  - [0, too_blunt, "As I already explained, the deadline is Friday."]
+  - [0, vague_request, "Can you handle that thing soon?"]
+  - [0, vague_request, "Please see the attachment."]
+  - [0, culture_mismatch, "I assumed everyone wanted a formal greeting."]
+  - [0, dismissive, "Whatever. Pick a date."]
+  - [1, blame, "You always fail to run tests."]
+  - [1, blame, "This outage is your fault."]
+  - [1, dismissive, "Not my problem. File another ticket."]
+  - [1, dismissive, "I don't care who approves this."]
+  - [1, too_blunt, "Read it properly before reviewing."]
+  - [1, vague_request, "Can you fix this sometime?"]
+  - [1, long_opening, "First, a little history before we discuss this small change."]
+  - [2, long_opening, "To start from the very beginning I should explain my entire course."]
+  - [2, long_opening, "Before I answer, here is how I came across this opportunity."]
+  - [2, culture_mismatch, "I assumed informal greetings were preferred."]
+  - [2, vague_request, "Could you let me know about things?"]
+  - [2, too_blunt, "How many times do I have to ask about the results?"]
+  - [2, dismissive, "Whatever, that topic was not in the course."]

@@ -10,6 +10,7 @@ from backend.app.models.usage import UsageEvent
 
 from backend.app.core.retention_config import retention_settings
 from backend.app.schemas.privacy import CleanupResponse
+from backend.app.coach.generation import expire_examples
 
 
 def cleanup_database(db: Session):
@@ -25,6 +26,7 @@ def cleanup_database(db: Session):
     )
 
     try:
+        expire_examples(db, now)
 
         expired_otps = db.execute(
             delete(EmailOTP).where(

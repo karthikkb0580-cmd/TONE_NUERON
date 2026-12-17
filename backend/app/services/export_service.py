@@ -11,6 +11,7 @@ from backend.app.models.message import Message
 from backend.app.models.feedback import Feedback
 from backend.app.models.device import Device
 from backend.app.models.usage import UsageEvent
+from backend.app.coach.privacy import snapshot
 
 
 def serialize(instance, fields):
@@ -72,6 +73,7 @@ def export_user_data(db: Session, user_id):
 
     return {
         "export_version": "1.0",
+        "coach": snapshot(db, user_id),
 
         "exported_at": datetime.now(
             timezone.utc

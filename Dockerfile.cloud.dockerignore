@@ -15,6 +15,9 @@ backups/
 wheelhouse/
 secrets/
 ml_service/
+!ml_service/app/providers/base.py
+.hf_cache/
+.venv-ml/
 frontend/
 desktop/
 node_modules/
