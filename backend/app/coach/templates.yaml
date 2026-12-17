@@ -1,0 +1,66 @@
+too_blunt:
+  fix_it: Try turning the command into a request with a clear deadline.
+  pattern: Compare the opening verbs in your recent requests. Which ones give the reader a choice?
+  prep: Practice a direct request that leaves room for a timing conflict.
+  example: Send this right now.
+  better: Could you send the update today? Please let me know if the timing is tight.
+  retry: Could you review the draft by noon, or suggest another time?
+  phrases: ["Could we agree on a deadline?", "What timing works for you?", "Could you share the update today?"]
+  avoid: ["Do it now.", "Stop wasting time.", "Just get it done."]
+  question: Which request gives a clear deadline and room to respond?
+  followup: Which question checks whether the timing works?
+blame:
+  fix_it: Describe what happened and what needs to change. Leave responsibility open until you have the facts.
+  pattern: Look for repeated uses of “you” before a problem. Try starting with the observable issue.
+  prep: Bring one observation and a question about the next step.
+  example: This is your fault again.
+  better: The report is missing the totals. Could we check the source together?
+  retry: The build failed after the update. Could we review the log together?
+  phrases: ["Could we check the source?", "What changed since the last review?", "What should we try next?"]
+  avoid: ["You always fail.", "This is your fault.", "Who messed this up?"]
+  question: Which version describes the issue without guessing who caused it?
+  followup: Which question invites joint investigation?
+dismissive:
+  fix_it: Acknowledge the request before describing a boundary.
+  pattern: Look at how you decline requests. Offer a route forward when you know one.
+  prep: Prepare a respectful boundary and one practical alternative.
+  example: Not my problem.
+  better: Thanks for raising this. I can help find the right person to review it.
+  retry: I appreciate the update. I cannot approve this, but I can route it to the owner.
+  phrases: ["Can I help find the owner?", "Thanks for raising this.", "Let’s agree on the next step."]
+  avoid: ["Whatever.", "I don’t care.", "Not my problem."]
+  question: Which response acknowledges the request and offers a next step?
+  followup: Which phrase offers help without taking ownership?
+vague_request:
+  fix_it: Name the action, deliverable and due date.
+  pattern: Check which recent requests left a decision or deadline unspecified.
+  prep: Prepare one concrete question that will give you a decision.
+  example: Could you look at this sometime?
+  better: Could you confirm the proposed delivery date by Friday?
+  retry: Can you send two comments on the budget by noon?
+  phrases: ["Can we confirm the date today?", "Who will own the next step?", "Could you review the first page?"]
+  avoid: ["Take a look.", "Do the needful.", "Get back to me sometime."]
+  question: Which request states exactly what is needed and when?
+  followup: Which phrase asks for a specific decision?
+long_opening:
+  fix_it: Lead with the main point and add context after it.
+  pattern: Compare your first sentences. Try moving the purpose ahead of the background.
+  prep: Prepare a one-sentence opening that makes the purpose easy to follow.
+  example: Before I begin, I should probably give a lot of background.
+  better: I’d like to explain how I reduced the review time.
+  retry: My proposal is to move the review to Friday. Here is why.
+  phrases: ["My main point is the timeline.", "Here is the result.", "I’d like to discuss one proposal."]
+  avoid: ["A long preamble", "Unrelated history", "Repeating the full agenda"]
+  question: Which opening puts the main point first?
+  followup: Which opening immediately identifies the topic?
+culture_mismatch:
+  fix_it: Ask about a preference directly instead of relying on assumptions.
+  pattern: Check how often you assumed a greeting or communication preference.
+  prep: Use only preferences your recipient has confirmed. Ask when unsure.
+  example: Everyone there prefers formal titles.
+  better: How would you like me to address you?
+  retry: Would a written summary or a call work better for you?
+  phrases: ["How should I address you?", "Which format works best?", "May I check your preference?"]
+  avoid: ["Assuming a title", "Generalizing from nationality", "Guessing language preferences"]
+  question: Which wording lets the recipient state a preference?
+  followup: Which question checks the preferred form of address?
