@@ -19,6 +19,8 @@ RUN python -m pip install --no-cache-dir \
     -r requirements.runtime.txt
 
 COPY app ./app
+COPY config ./config
+COPY model_manifest.json ./
 
 EXPOSE 8001
 

@@ -1,189 +1,105 @@
-﻿import argparse
+"""Check pinned public repositories and optionally stage their safetensors locally."""
+import argparse
+import hashlib
 import json
-import re
-
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 
 from huggingface_hub import HfApi, snapshot_download
 
 from ml_service.app.core.pretrained_registry import (
-    MODELS,
-    SARCASM_ALTERNATIVE,
-    ALLOWED_FILES,
+    ALLOWED_FILES, HUB_CACHE, MANIFEST_PATH, get_models, get_runtime,
+    has_artifacts, model_directory, read_manifest,
 )
 
 
-MANIFEST = Path("ml_service/model_manifest.json")
+def save_manifest(manifest):
+    MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile("w", encoding="utf-8", dir=MANIFEST_PATH.parent,
+                            suffix=".tmp", delete=False) as file:
+        json.dump(manifest, file, indent=2)
+        file.write("\n")
+    Path(file.name).replace(MANIFEST_PATH)
 
 
-def verify_model(spec):
-
-    api = HfApi()
-
-    info = api.model_info(
-        repo_id=spec.repo,
-        revision=spec.revision,
-        token=False,
-    )
-
-    revision = info.sha or ""
-
-    if not re.fullmatch(r"[a-f0-9]{40}", revision):
-        raise RuntimeError("Invalid model revision")
-
-    if spec.revision != "main" and revision != spec.revision:
+def verify_model(api, spec):
+    info = api.model_info(spec.repo, revision=spec.revision, token=False, files_metadata=True)
+    if info.sha != spec.revision:
         raise RuntimeError("Model revision mismatch")
-
-    files = {
-        item.rfilename
-        for item in info.siblings or []
-    }
-
-    if "model.safetensors" not in files:
-        raise RuntimeError("Safetensors weights unavailable")
-
-    licenses = [
-        tag.removeprefix("license:")
-        for tag in info.tags or []
-        if tag.startswith("license:")
-    ]
-
-    return {
-        "repo": spec.repo,
-        "revision": revision,
-        "task": spec.task,
-        "max_length": spec.max_length,
+    files = {item.rfilename: item for item in info.siblings or []}
+    if not {"config.json", "model.safetensors"} <= files.keys():
+        raise RuntimeError("Required model artifacts unavailable")
+    weights = files["model.safetensors"]
+    entry = {
+        **spec.model_dump(exclude={"enabled"}),
         "format": "safetensors",
-        "experimental": spec.experimental,
-        "license": licenses or ["unverified"],
+        "license": [tag.removeprefix("license:") for tag in info.tags or []
+                    if tag.startswith("license:")] or ["unverified"],
         "production_approved": False,
         "status": "verified",
     }
+    if weights.lfs:
+        entry["weights_sha256"] = weights.lfs.sha256
+    return entry
 
 
-def save_manifest(manifest):
-
-    temp = MANIFEST.with_suffix(".tmp")
-
-    temp.write_text(
-        json.dumps(manifest, indent=2) + "\n",
-        encoding="utf-8",
-    )
-
-    temp.replace(MANIFEST)
+def check_download(directory, entry):
+    if not has_artifacts(directory):
+        raise RuntimeError("Incomplete model or tokenizer download")
+    if "weights_sha256" in entry:
+        with (directory / "model.safetensors").open("rb") as file:
+            if hashlib.file_digest(file, "sha256").hexdigest() != entry["weights_sha256"]:
+                raise RuntimeError("Weights checksum mismatch")
 
 
-def prepare(names, download, alternative):
-
-    manifest = {}
-
-    if MANIFEST.exists():
-        manifest = json.loads(
-            MANIFEST.read_text(encoding="utf-8-sig")
-        )
-
+def prepare(names, download):
+    models = get_models()
+    runtime = get_runtime()
+    manifest = read_manifest()
+    api = HfApi()
     failures = 0
-
     for name in names:
-
-        spec = MODELS[name]
-
-        if name == "sarcasm" and alternative:
-            spec = SARCASM_ALTERNATIVE
-
-        print(f"\nPreparing {name.upper()}")
-        print(f"Repository: {spec.repo}")
-
+        spec = models[name]
         try:
-
-            entry = verify_model(spec)
-
-            if download:
-
-                snapshot_download(
-                    repo_id=entry["repo"],
-                    revision=entry["revision"],
-                    allow_patterns=ALLOWED_FILES,
-                    token=False,
-                    max_workers=2,
-                )
-
-                entry["status"] = "downloaded"
-
+            entry = verify_model(api, spec)
+            # Reuse complete pinned snapshots, including those from the old Hub loader.
+            for storage in ("directory", "hub"):
+                directory = model_directory(name, storage)
+                if has_artifacts(directory):
+                    check_download(directory, entry)
+                    entry.update(status="downloaded", storage=storage)
+                    break
             else:
+                if download:
+                    directory = model_directory(name, "directory")
+                    snapshot_download(
+                        repo_id=spec.repo, revision=spec.revision, token=False,
+                        local_dir=directory, cache_dir=HUB_CACHE, allow_patterns=ALLOWED_FILES,
+                        max_workers=runtime.download_workers,
+                    )
+                    check_download(directory, entry)
+                    entry.update(status="downloaded", storage="directory")
 
-                previous = manifest.get(name, {})
-
-                if (
-                    previous.get("revision") == entry["revision"]
-                    and previous.get("repo") == entry["repo"]
-                    and previous.get("status") == "downloaded"
-                ):
-                    entry["status"] = "downloaded"
-
+            save_manifest({**manifest, name: entry})
             manifest[name] = entry
-
-            print(f"Status: {entry['status']}")
-            print(f"Revision: {entry['revision']}")
-            print(f"License: {entry['license']}")
-
+            print(f"{name}: {entry['status']} ({spec.repo} @ {spec.revision})")
         except Exception as exc:
-
+            # Never overwrite a working manifest entry with a transient error.
             failures += 1
+            print(f"{name}: FAILED: {type(exc).__name__}: {exc}")
 
-            manifest[name] = {
-                "repo": spec.repo,
-                "status": "failed",
-                "error": str(exc),
-            }
-
-            print(f"FAILED: {exc}")
-
-        save_manifest(manifest)
-
-    print("\n" + "=" * 55)
     print(f"Successful: {len(names) - failures}/{len(names)}")
-    print(f"Failed: {failures}")
-    print("=" * 55)
-
     return failures
 
 
 def main():
-
+    models = get_models()
     parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--model",
-        choices=["all", *MODELS],
-        default="all",
-    )
-
-    parser.add_argument(
-        "--download",
-        action="store_true",
-    )
-
-    parser.add_argument(
-        "--alternative-sarcasm",
-        action="store_true",
-    )
-
+    parser.add_argument("--model", choices=["all", *models], default="all")
+    parser.add_argument("--download", action="store_true")
     args = parser.parse_args()
-
-    names = (
-        list(MODELS)
-        if args.model == "all"
-        else [args.model]
-    )
-
-    raise SystemExit(
-        1 if prepare(
-            names,
-            args.download,
-            args.alternative_sarcasm,
-        ) else 0
-    )
+    names = list(models) if args.model == "all" else [args.model]
+    raise SystemExit(int(bool(prepare(names, args.download))))
 
 
 if __name__ == "__main__":

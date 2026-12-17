@@ -1,4 +1,6 @@
 .venv
+.venv-ml
+.hf_cache
 venv
 __pycache__
 *.pyc

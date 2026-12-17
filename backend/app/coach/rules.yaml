@@ -1,0 +1,33 @@
+weights: {frequency: 2, recency: 3, upcoming_match: 5, mastered: 8}
+recency_days: 7
+prep_days: 7
+weekly_minimum: 2
+receipt_minutes: 30
+retention_days: 3
+excerpt_length: 180
+pass_score: 1.0
+mastery_passes: 2
+xp: {fix_it: 10, pattern: 15, prep: 12}
+difficulty:
+  initial: 1
+  maximum: 3
+  pass_step: 1
+  fail_step: 1
+  shorten_after_skips: 2
+  questions: {short: 1, standard: 2, long: 2}
+  challenges:
+    - Keep the original request and change just one phrase.
+    - Add a realistic deadline and offer an alternative if it cannot be met.
+    - Practice the same request after a missed deadline with a senior recipient.
+flags:
+  condescending_language: too_blunt
+  impatient_language: too_blunt
+  personal_insult: too_blunt
+  accusatory_language: blame
+  dismissive_language: dismissive
+  elevated_score: too_blunt
+situations:
+  client_call: vague_request
+  interview: long_opening
+  review: blame
+  default: vague_request

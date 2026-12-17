@@ -1,0 +1,368 @@
+{
+  "dataset_type": "synthetic_diagnostic",
+  "dataset": "sarcasm.csv",
+  "model": "cardiffnlp/twitter-roberta-base-irony",
+  "revision": "0afc3e5d9e3a7c01e5bb4a52605abad22cae3c7e",
+  "positive_label": "irony",
+  "production_validated": false,
+  "total_samples": 30,
+  "successful": 30,
+  "failed": 0,
+  "coverage": 1.0,
+  "prediction_distribution": {
+    "irony": 23,
+    "non_irony": 7
+  },
+  "single_class_prediction": false,
+  "mean_latency_ms": 81.239,
+  "median_latency_ms": 55.785,
+  "metrics": {
+    "accuracy": 0.6666666666666666,
+    "precision": 0.6086956521739131,
+    "recall": 0.9333333333333333,
+    "macro_f1": 0.6411483253588517,
+    "confusion_matrix": [
+      [
+        6,
+        9
+      ],
+      [
+        1,
+        14
+      ]
+    ]
+  },
+  "results": [
+    {
+      "text": "Great job completing the project on time.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.9860692024230957,
+      "scores": {
+        "irony": 0.9860692024230957,
+        "non_irony": 0.01393080409616232
+      },
+      "latency_ms": 787.31
+    },
+    {
+      "text": "Great job breaking the production server again.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9882009029388428,
+      "scores": {
+        "irony": 0.9882009029388428,
+        "non_irony": 0.011799084022641182
+      },
+      "latency_ms": 51.71
+    },
+    {
+      "text": "Thank you for your quick response.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.9698206186294556,
+      "scores": {
+        "irony": 0.9698206186294556,
+        "non_irony": 0.03017936274409294
+      },
+      "latency_ms": 63.48
+    },
+    {
+      "text": "Thanks for the quick response. It only took a week.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.8445304036140442,
+      "scores": {
+        "irony": 0.8445304036140442,
+        "non_irony": 0.1554695963859558
+      },
+      "latency_ms": 63.88
+    },
+    {
+      "text": "I appreciate your help with the deployment.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.659674882888794,
+      "scores": {
+        "irony": 0.659674882888794,
+        "non_irony": 0.34032511711120605
+      },
+      "latency_ms": 52.6
+    },
+    {
+      "text": "Wonderful another deployment failure.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9875321984291077,
+      "scores": {
+        "irony": 0.9875321984291077,
+        "non_irony": 0.01246782299131155
+      },
+      "latency_ms": 64.75
+    },
+    {
+      "text": "Congratulations on your promotion.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.9666591286659241,
+      "scores": {
+        "irony": 0.9666591286659241,
+        "non_irony": 0.03334084153175354
+      },
+      "latency_ms": 56.86
+    },
+    {
+      "text": "Oh brilliant another unnecessary meeting.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9873477220535278,
+      "scores": {
+        "irony": 0.9873477220535278,
+        "non_irony": 0.012652255594730377
+      },
+      "latency_ms": 55.43
+    },
+    {
+      "text": "The application is working perfectly.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.8606163263320923,
+      "scores": {
+        "irony": 0.8606163263320923,
+        "non_irony": 0.1393837183713913
+      },
+      "latency_ms": 56.6
+    },
+    {
+      "text": "Everything is perfect except nothing works.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.8260626792907715,
+      "scores": {
+        "irony": 0.8260626792907715,
+        "non_irony": 0.17393727600574493
+      },
+      "latency_ms": 55.04
+    },
+    {
+      "text": "Please submit the report tomorrow.",
+      "expected": 0,
+      "prediction": "non_irony",
+      "score": 0.6222018003463745,
+      "scores": {
+        "non_irony": 0.6222018003463745,
+        "irony": 0.3777981996536255
+      },
+      "latency_ms": 52.51
+    },
+    {
+      "text": "Sure because deadlines are apparently optional.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9658961296081543,
+      "scores": {
+        "irony": 0.9658961296081543,
+        "non_irony": 0.034103840589523315
+      },
+      "latency_ms": 55.54
+    },
+    {
+      "text": "Your presentation was very informative.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.9452909231185913,
+      "scores": {
+        "irony": 0.9452909231185913,
+        "non_irony": 0.05470911040902138
+      },
+      "latency_ms": 52.89
+    },
+    {
+      "text": "That presentation definitely needed another hundred slides.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.6608369946479797,
+      "scores": {
+        "irony": 0.6608369946479797,
+        "non_irony": 0.33916303515434265
+      },
+      "latency_ms": 55.78
+    },
+    {
+      "text": "Thank you for resolving the issue.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.975736677646637,
+      "scores": {
+        "irony": 0.975736677646637,
+        "non_irony": 0.024263309314846992
+      },
+      "latency_ms": 55.12
+    },
+    {
+      "text": "Excellent we have introduced three more bugs.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.8170388340950012,
+      "scores": {
+        "irony": 0.8170388340950012,
+        "non_irony": 0.18296116590499878
+      },
+      "latency_ms": 66.75
+    },
+    {
+      "text": "I agree with your proposed solution.",
+      "expected": 0,
+      "prediction": "non_irony",
+      "score": 0.8094676733016968,
+      "scores": {
+        "non_irony": 0.8094676733016968,
+        "irony": 0.190532386302948
+      },
+      "latency_ms": 51.73
+    },
+    {
+      "text": "Fantastic another password reset.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9891886711120605,
+      "scores": {
+        "irony": 0.9891886711120605,
+        "non_irony": 0.010811286978423595
+      },
+      "latency_ms": 56.23
+    },
+    {
+      "text": "Your work has improved significantly.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.9625247120857239,
+      "scores": {
+        "irony": 0.9625247120857239,
+        "non_irony": 0.03747532516717911
+      },
+      "latency_ms": 55.79
+    },
+    {
+      "text": "What a surprise the build failed again.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9771863222122192,
+      "scores": {
+        "irony": 0.9771863222122192,
+        "non_irony": 0.022813737392425537
+      },
+      "latency_ms": 55.0
+    },
+    {
+      "text": "I am disappointed with the result.",
+      "expected": 0,
+      "prediction": "non_irony",
+      "score": 0.8480827808380127,
+      "scores": {
+        "non_irony": 0.8480827808380127,
+        "irony": 0.1519172638654709
+      },
+      "latency_ms": 50.68
+    },
+    {
+      "text": "Best software ever. It crashes every five minutes.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.962422788143158,
+      "scores": {
+        "irony": 0.962422788143158,
+        "non_irony": 0.03757718205451965
+      },
+      "latency_ms": 63.12
+    },
+    {
+      "text": "I disagree with this implementation.",
+      "expected": 0,
+      "prediction": "non_irony",
+      "score": 0.8580238819122314,
+      "scores": {
+        "non_irony": 0.8580238819122314,
+        "irony": 0.14197611808776855
+      },
+      "latency_ms": 56.68
+    },
+    {
+      "text": "Clearly testing is just a decorative feature.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9472057819366455,
+      "scores": {
+        "irony": 0.9472057819366455,
+        "non_irony": 0.05279425159096718
+      },
+      "latency_ms": 51.16
+    },
+    {
+      "text": "I am frustrated by the delay.",
+      "expected": 0,
+      "prediction": "non_irony",
+      "score": 0.7709695100784302,
+      "scores": {
+        "non_irony": 0.7709695100784302,
+        "irony": 0.22903044521808624
+      },
+      "latency_ms": 61.62
+    },
+    {
+      "text": "Lovely another day spent fixing the same bug.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.9847054481506348,
+      "scores": {
+        "irony": 0.9847054481506348,
+        "non_irony": 0.01529458723962307
+      },
+      "latency_ms": 68.08
+    },
+    {
+      "text": "Could you explain your reasoning?",
+      "expected": 0,
+      "prediction": "non_irony",
+      "score": 0.9677608609199524,
+      "scores": {
+        "non_irony": 0.9677608609199524,
+        "irony": 0.03223920986056328
+      },
+      "latency_ms": 61.98
+    },
+    {
+      "text": "Of course documentation is completely unnecessary.",
+      "expected": 1,
+      "prediction": "irony",
+      "score": 0.8787829279899597,
+      "scores": {
+        "irony": 0.8787829279899597,
+        "non_irony": 0.12121705710887909
+      },
+      "latency_ms": 50.4
+    },
+    {
+      "text": "We need to improve our testing process.",
+      "expected": 0,
+      "prediction": "irony",
+      "score": 0.5495400428771973,
+      "scores": {
+        "irony": 0.5495400428771973,
+        "non_irony": 0.45045992732048035
+      },
+      "latency_ms": 50.38
+    },
+    {
+      "text": "Who needs backups when we can lose everything?",
+      "expected": 1,
+      "prediction": "non_irony",
+      "score": 0.9312423467636108,
+      "scores": {
+        "non_irony": 0.9312423467636108,
+        "irony": 0.06875758618116379
+      },
+      "latency_ms": 58.07
+    }
+  ],
+  "errors": []
+}

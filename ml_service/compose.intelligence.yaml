@@ -7,9 +7,6 @@ services:
       HF_HOME: /models
       HF_HUB_DISABLE_TELEMETRY: "1"
 
-    volumes:
-      - tone_neuron_models:/models
-
     healthcheck:
       test:
         - CMD
@@ -21,6 +18,3 @@ services:
       timeout: 10s
       retries: 5
       start_period: 300s
-
-volumes:
-  tone_neuron_models:

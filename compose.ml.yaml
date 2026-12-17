@@ -15,6 +15,9 @@
 
     restart: unless-stopped
 
+    volumes:
+      - ./.hf_cache:/models:ro
+
     environment:
       ML_SERVICE_API_KEY: ${ML_SERVICE_API_KEY:?ML_SERVICE_API_KEY is required}
 

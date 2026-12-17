@@ -53,6 +53,7 @@ def configure_middleware(app: FastAPI):
         expose_headers=[
             "X-Request-ID",
             "X-Process-Time",
+            "X-Coach-Receipt",
         ],
 
         max_age=600,
