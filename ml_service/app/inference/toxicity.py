@@ -4,12 +4,10 @@ from fastapi import HTTPException
 
 from starlette.concurrency import run_in_threadpool
 
-from app.core.model_loader import (
-    MODEL_NAME,
-    predict_toxicity,
-)
+from ..core.model_loader import predict_toxicity
+from ..core.pretrained_registry import get_model
 
-from app.schemas.inference import (
+from ..schemas.inference import (
     MLRequest,
     AIResponse,
 )
@@ -54,7 +52,7 @@ async def analyze_toxicity(
         detected_language=data.language,
         toxicity_score=round(toxicity, 4),
         confidence=None,
-        model_name=MODEL_NAME,
+        model_name=get_model("toxicity").repo,
         processing_time_ms=int(
             (perf_counter() - started) * 1000
         ),

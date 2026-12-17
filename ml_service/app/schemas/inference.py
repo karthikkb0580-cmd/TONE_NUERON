@@ -65,6 +65,13 @@ class MLRequest(AIRequest):
     feature: AIFeature
 
 
+class ModelRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    text: str = Field(min_length=1, max_length=20000)
+    hypothesis: str | None = Field(default=None, min_length=1, max_length=5000)
+
+
 class AIResponse(BaseModel):
 
     model_config = ConfigDict(extra="forbid")

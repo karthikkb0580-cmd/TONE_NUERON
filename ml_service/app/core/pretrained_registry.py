@@ -1,88 +1,128 @@
-﻿from dataclasses import dataclass
+"""Validated catalogue and local storage shared by preparation and inference."""
+import json
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
-@dataclass(frozen=True)
-class ModelSpec:
-    repo: str
-    revision: str
-    task: str
-    max_length: int
-    experimental: bool = False
+def configured_path(variable: str, default: Path) -> Path:
+    path = Path(os.getenv(variable) or default).expanduser()
+    return (ROOT / path).resolve()
 
 
-MODELS = {
-    "toxicity": ModelSpec(
-        "unitary/toxic-bert",
-        "4d6c22e74ba2fdd26bc4f7238f50766b045a0d94",
-        "multilabel",
-        512,
-    ),
-    "sarcasm": ModelSpec(
-        "surrey-nlp/bertweet-base-finetuned-SARC-combined-DS",
-        "bea5c1db0638594841de9aa6811ba480b225b880",
-        "multiclass",
-        128,
-        True,
-    ),
-    "irony": ModelSpec(
-        "cardiffnlp/twitter-roberta-base-irony",
-        "0afc3e5d9e3a7c01e5bb4a52605abad22cae3c7e",
-        "multiclass",
-        512,
-        True,
-    ),
-    "sentiment": ModelSpec(
-        "cardiffnlp/twitter-roberta-base-sentiment-latest",
-        "b995b77f45ae7ed76649b47d04952ec8be9f3591",
-        "multiclass",
-        512,
-        True,
-    ),
-    "emotion": ModelSpec(
-        "SamLowe/roberta-base-go_emotions",
-        "d75048347613a25d77de8cf6412eaae9fa7b26be",
-        "multilabel",
-        512,
-    ),
-    "context": ModelSpec(
-        "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
-        "6f5cf0a2b59cabb106aca4c287eed12e357e90eb",
-        "nli",
-        512,
-    ),
-}
-
-
-SARCASM_ALTERNATIVE = ModelSpec(
-    "vyshnav112233/distilbert-base-sarcasm",
-    "main",
-    "multiclass",
-    64,
-    True,
-)
-
+CATALOGUE_PATH = configured_path("TONE_MODEL_CATALOGUE", ROOT / "config/models.json")
+MANIFEST_PATH = configured_path("TONE_MODEL_MANIFEST", ROOT / "model_manifest.json")
+HF_HOME = configured_path("HF_HOME", ROOT.parent / ".hf_cache")
+HUB_CACHE = configured_path("HF_HUB_CACHE", HF_HOME / "hub")
+MODEL_STORAGE = configured_path("TONE_MODEL_STORAGE", HF_HOME / "artifacts")
 
 ALLOWED_FILES = [
-    "config.json",
-    "model.safetensors",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "special_tokens_map.json",
-    "added_tokens.json",
-    "vocab.json",
-    "vocab.txt",
-    "merges.txt",
-    "bpe.codes",
-    "spm.model",
-    "sentencepiece.bpe.model",
-    "README.md",
-    "LICENSE",
-    "LICENSE.*",
+    "config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json",
+    "special_tokens_map.json", "added_tokens.json", "vocab.json", "vocab.txt",
+    "merges.txt", "bpe.codes", "spm.model", "sentencepiece.bpe.model",
+    "README.md", "LICENSE", "LICENSE.*",
 ]
 
 
-def get_model(name):
-    if name not in MODELS:
-        raise ValueError(f"Unknown model: {name}")
+class ConfigModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    return MODELS[name]
+
+class ModelSpec(ConfigModel):
+    repo: str = Field(pattern=r"^[a-zA-Z0-9_][a-zA-Z0-9_.-]*/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$")
+    revision: str = Field(pattern=r"^[a-f0-9]{40}$")
+    task: Literal["multilabel", "multiclass", "nli"]
+    max_length: PositiveInt
+    experimental: bool = False
+    enabled: bool = True
+
+
+class Runtime(ConfigModel):
+    device: Literal["cpu", "cuda", "auto"]
+    cpu_threads: PositiveInt
+    cache_size: PositiveInt
+    download_workers: PositiveInt
+
+
+ModelName = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")]
+
+
+class Catalogue(ConfigModel):
+    runtime: Runtime
+    models: dict[ModelName, ModelSpec]
+
+    @model_validator(mode="after")
+    def check_names(self):
+        if "all" in self.models:
+            raise ValueError("'all' is reserved for bulk preparation")
+        return self
+
+
+@lru_cache(maxsize=1)
+def read_catalogue() -> Catalogue:
+    return Catalogue.model_validate_json(CATALOGUE_PATH.read_text(encoding="utf-8-sig"))
+
+
+def get_models() -> dict[str, ModelSpec]:
+    return {name: spec for name, spec in read_catalogue().models.items() if spec.enabled}
+
+
+def get_model(name: str) -> ModelSpec:
+    spec = read_catalogue().models.get(name)
+    if spec is None or not spec.enabled:
+        raise ValueError(f"Unknown or disabled model: {name}")
+    return spec
+
+
+def get_runtime() -> Runtime:
+    values = read_catalogue().runtime.model_dump()
+    for key in values:
+        override = os.getenv(f"TONE_ML_{key.upper()}")
+        if override is not None:
+            values[key] = override if key == "device" else int(override)
+    return Runtime.model_validate(values)
+
+
+def read_manifest() -> dict:
+    if not MANIFEST_PATH.exists():
+        return {}
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8-sig"))
+    if not isinstance(manifest, dict) or not all(isinstance(v, dict) for v in manifest.values()):
+        raise ValueError("Invalid model manifest")
+    return manifest
+
+
+def model_directory(name: str, storage: str) -> Path:
+    spec = get_model(name)
+    if storage == "directory":
+        return MODEL_STORAGE / name / spec.revision
+    if storage == "hub":
+        return HUB_CACHE / ("models--" + spec.repo.replace("/", "--")) / "snapshots" / spec.revision
+    raise ValueError("Invalid model storage")
+
+
+def has_artifacts(directory: Path) -> bool:
+    def present(filename):
+        path = directory / filename
+        return path.is_file() and path.stat().st_size > 0
+
+    return (present("config.json") and present("model.safetensors")
+            and any(present(f) for f in ("tokenizer.json", "vocab.txt", "spm.model",
+                                         "sentencepiece.bpe.model", "vocab.json")))
+
+
+def resolve_model(name: str, manifest: dict) -> Path:
+    spec = get_model(name)
+    entry = manifest.get(name, {})
+    if (entry.get("status") != "downloaded" or entry.get("format") != "safetensors"
+            or entry.get("repo") != spec.repo or entry.get("revision") != spec.revision):
+        raise RuntimeError(f"No matching downloaded model: {name}")
+    directory = model_directory(name, entry.get("storage", "hub"))
+    if not has_artifacts(directory):
+        raise RuntimeError(f"Missing local model files: {name}")
+    return directory

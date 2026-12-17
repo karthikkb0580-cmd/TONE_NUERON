@@ -6,19 +6,16 @@ from fastapi import FastAPI, HTTPException
 
 from starlette.concurrency import run_in_threadpool
 
-from app.api.inference import router as inference_router
+from .api.inference import router as inference_router
 
-from app.core.model_loader import (
-    load_toxicity_model,
-    predict_toxicity,
-)
+from .core.model_loader import predict_toxicity
 
-from app.inference.registry import (
+from .inference.registry import (
     available_features,
     register_handler,
 )
 
-from app.inference.toxicity import analyze_toxicity
+from .inference.toxicity import analyze_toxicity
 
 
 logger = logging.getLogger("tone_neuron.ml")
@@ -28,10 +25,6 @@ logger = logging.getLogger("tone_neuron.ml")
 async def lifespan(app: FastAPI):
 
     try:
-
-        await run_in_threadpool(
-            load_toxicity_model
-        )
 
         await run_in_threadpool(
             predict_toxicity,

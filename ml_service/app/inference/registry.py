@@ -1,6 +1,6 @@
 ﻿from collections.abc import Awaitable, Callable
 
-from app.schemas.inference import MLRequest, AIResponse
+from ..schemas.inference import MLRequest, AIResponse
 
 
 InferenceHandler = Callable[

@@ -8,3 +8,5 @@ from backend.app.models.message import Message
 from backend.app.models.feedback import Feedback
 from backend.app.models.device import Device
 from backend.app.models.usage import UsageEvent
+
+from backend.app.models import coach

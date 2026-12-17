@@ -2,7 +2,7 @@
 
 from fastapi import Header, HTTPException
 
-from app.core.config import settings
+from .config import settings
 
 
 def verify_internal_api_key(
