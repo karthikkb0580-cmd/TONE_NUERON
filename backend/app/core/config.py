@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     OTP_MAX_ATTEMPTS: int = 5
     OTP_RESEND_COOLDOWN_SECONDS: int = 60
 
-    REDIS_URL: str = "redis://127.0.0.1:6379/0"
+    REDIS_URL: str = "redis://127.0.0.1:6380/0"
 
     LOGIN_MAX_FAILED_ATTEMPTS: int = 10
 

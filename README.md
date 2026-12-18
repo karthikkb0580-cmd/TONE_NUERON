@@ -207,3 +207,29 @@ The backend includes session revocation, refresh-token rotation, rate limiting, 
 ## License
 
 No license has been selected yet.
+
+
+### Phase validation (Windows 11)
+
+Start Docker Desktop with Linux containers enabled. From the repo root in PowerShell, use the backend environment with dependencies installed.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe e2e/docker_check.py
+```
+
+The runner uses `compose.test.yaml` to start a fresh PostgreSQL 17 and Redis 7 pair with temporary storage, generated test credentials and random loopback ports. It checks PostgreSQL with a query and Redis with PING, then runs pytest and the E2E journey. Either failure makes the command fail. Cleanup removes the test project and its volumes. The development stack can stay running. The CI workflow uses the same runner.
+
+To run the individual commands against the development services instead, ensure the dedicated test database exists first. Only use this option with local, disposable test data.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+docker compose up -d postgres redis
+$exists = docker compose exec -T postgres psql -U tone_neuron -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'tone_neuron_test'"
+if ($LASTEXITCODE -ne 0) { throw "PostgreSQL is unavailable" }
+if ("$exists".Trim() -ne '1') { docker compose exec -T postgres createdb -U tone_neuron tone_neuron_test }
+python -m pytest
+python e2e/real_user_e2e.py
+```
+
+The host backend uses Redis port 6380; the Compose backend connects to Redis on port 6379 inside the network. The test suite resets only the dedicated `tone_neuron_test` database. The phase-0 user journey uses that database inside a rolled-back transaction with real Redis and the real backend routes, while replacing Brevo email delivery and model inference with deterministic test providers. It must exit successfully before moving to the next phase. It is not a live Gmail, microphone or model-quality test. Real local model-weight tests are optional (`TONE_TEST_LOCAL_MODELS=1` after preparing models); fake-model tests run without installing or downloading model weights. Later phase coverage must be added before claiming the product is complete.

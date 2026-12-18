@@ -1,7 +1,7 @@
-﻿from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from ..core.security import verify_internal_api_key
-from ..core.pretrained_engine import predict
+from ..core.model_loader import predict
 from ..core.pretrained_registry import get_models, read_manifest, resolve_model
 from ..schemas.inference import MLRequest, AIResponse, ModelRequest
 from ..inference.registry import (

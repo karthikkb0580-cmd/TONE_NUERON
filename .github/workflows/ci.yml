@@ -30,9 +30,9 @@ jobs:
 
       - name: Compile Python files
         run: |
-          python -m compileall -q backend ml_service
+          python -m compileall -q backend ml_service e2e
 
-      - name: Run intelligence and isolated Coach tests
+      - name: Run intelligence, isolated Coach and fake-model tests
         env:
           POSTGRES_PASSWORD: unused-in-memory
           JWT_SECRET_KEY: test-only-key-for-isolated-coach-tests
@@ -40,4 +40,8 @@ jobs:
           BREVO_API_KEY: test-only
           EMAIL_FROM: coach@example.org
         run: |
-          python -m pytest tests/intelligence tests/coach -v
+          python -m pytest tests/intelligence tests/coach ml_service/tests/test_predictions.py -v
+
+      - name: Run full suite and user journey with disposable PostgreSQL and Redis
+        timeout-minutes: 15
+        run: python e2e/docker_check.py

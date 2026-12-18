@@ -1,4 +1,5 @@
-﻿import pytest
+import httpx
+import pytest
 
 from backend.app.core.exceptions import EmailDeliveryError
 from backend.app.services import email_service, otp_service
@@ -9,11 +10,11 @@ from sqlalchemy import select
 def test_email_provider_failure(monkeypatch):
 
     def fail(*args, **kwargs):
-        raise RuntimeError("Provider unavailable")
+        raise httpx.ConnectError("Provider unavailable")
 
     monkeypatch.setattr(
-        email_service.resend.Emails,
-        "send",
+        email_service.httpx,
+        "post",
         fail,
     )
 
@@ -28,9 +29,11 @@ def test_email_provider_failure(monkeypatch):
 def test_email_provider_missing_id(monkeypatch):
 
     monkeypatch.setattr(
-        email_service.resend.Emails,
-        "send",
-        lambda *args, **kwargs: {},
+        email_service.httpx,
+        "post",
+        lambda *args, **kwargs: httpx.Response(
+            201, json={}, request=httpx.Request("POST", args[0])
+        ),
     )
 
     with pytest.raises(EmailDeliveryError):
@@ -39,6 +42,21 @@ def test_email_provider_missing_id(monkeypatch):
             "Test",
             "Test body",
         )
+
+
+def test_brevo_accepts_message_id(monkeypatch):
+    def accept(url, *, headers, json, timeout):
+        assert url == "https://api.brevo.com/v3/smtp/email"
+        assert headers["api-key"] == email_service.settings.BREVO_API_KEY
+        assert json["to"] == [{"email": "test@example.com"}]
+        assert json["subject"] == "Test"
+        return httpx.Response(
+            201, json={"messageId": "synthetic-message-id"},
+            request=httpx.Request("POST", url),
+        )
+
+    monkeypatch.setattr(email_service.httpx, "post", accept)
+    assert email_service.send_email("test@example.com", "Test", "Test body") is None
 
 
 def test_registration_email_failure(
