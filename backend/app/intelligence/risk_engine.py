@@ -115,8 +115,22 @@ def assess_risk(
     policy = load_policy()
 
     medium = policy["thresholds"]["toxicity_medium"]
-
     high = policy["thresholds"]["toxicity_high"]
+
+    classification = policy.get("risk_classification", {})
+    high_risk_policy = classification.get("high_risk", {})
+
+    require_corroboration = high_risk_policy.get(
+        "require_linguistic_corroboration",
+        True,
+    )
+
+    corroborating_indicators = set(
+        high_risk_policy.get(
+            "corroborating_indicators",
+            ["personal_insult"],
+        )
+    )
 
     rudeness = detect_patterns(
         text,
@@ -148,28 +162,6 @@ def assess_risk(
         reasons.append(
             "The wording may be unsuitable for the selected professional context."
         )
-
-        classification = policy.get(
-            "risk_classification",
-            {},
-        )
-
-    high_risk_policy = classification.get(
-        "high_risk",
-        {},
-    )
-
-    require_corroboration = high_risk_policy.get(
-        "require_linguistic_corroboration",
-        True,
-    )
-
-    corroborating_indicators = set(
-        high_risk_policy.get(
-            "corroborating_indicators",
-            ["personal_insult"],
-        )
-    )
 
     has_corroboration = bool(corroborating_indicators.intersection(rudeness))
 
