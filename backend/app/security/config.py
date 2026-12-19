@@ -65,6 +65,12 @@ class SecuritySettings(BaseSettings):
         ge=1,
     )
 
+    security_max_buckets_per_request: int = Field(
+        default=8,
+        ge=1,
+        le=32,
+    )
+
 
 @lru_cache
 def get_security_settings() -> SecuritySettings:

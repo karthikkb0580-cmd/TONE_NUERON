@@ -14,6 +14,10 @@ from backend.app.security.config import (
 from backend.app.security.exceptions import (
     SecurityUnavailableError,
 )
+from backend.app.security.multi_bucket import (
+    BucketRequirement,
+    MultiBucketLimiter,
+)
 from backend.app.security.token_bucket import TokenBucket
 
 
@@ -274,3 +278,101 @@ def test_real_redis_unavailable():
             await client.aclose()
 
     asyncio.run(operation())
+
+
+def test_real_multi_bucket_concurrency():
+    async def operation(clients, buckets):
+        limiters = [MultiBucketLimiter(bucket) for bucket in buckets]
+
+        results = await asyncio.gather(
+            *[
+                limiters[index % 3].consume(
+                    [
+                        BucketRequirement(
+                            "user",
+                            f"user{index}",
+                            "general",
+                        ),
+                        BucketRequirement(
+                            "global",
+                            "service",
+                            "general",
+                        ),
+                    ]
+                )
+                for index in range(100)
+            ]
+        )
+
+        assert sum(result.allowed for result in results) == 20
+
+    run_real_test(operation)
+
+
+def test_real_multi_bucket_no_partial_deduction():
+    async def operation(clients, buckets):
+        await buckets[0].consume(
+            "global",
+            "service",
+            "general",
+            cost=20,
+        )
+
+        limiter = MultiBucketLimiter(buckets[1])
+
+        result = await limiter.consume(
+            [
+                BucketRequirement(
+                    "user",
+                    "user1",
+                    "general",
+                ),
+                BucketRequirement(
+                    "global",
+                    "service",
+                    "general",
+                ),
+            ]
+        )
+
+        key = buckets[2].build_key(
+            "user",
+            "user1",
+            "general",
+        )
+
+        assert not result.allowed
+        assert not await clients[2].exists(key)
+
+    run_real_test(operation)
+
+
+def test_real_single_and_multi_bucket_share_state():
+    async def operation(clients, buckets):
+        await buckets[0].consume(
+            "user",
+            "user1",
+            "general",
+            cost=20,
+        )
+
+        limiter = MultiBucketLimiter(buckets[1])
+
+        result = await limiter.consume(
+            [
+                BucketRequirement(
+                    "user",
+                    "user1",
+                    "general",
+                ),
+                BucketRequirement(
+                    "global",
+                    "service",
+                    "general",
+                ),
+            ]
+        )
+
+        assert not result.allowed
+
+    run_real_test(operation)

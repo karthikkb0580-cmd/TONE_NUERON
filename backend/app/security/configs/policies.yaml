@@ -65,3 +65,43 @@ policies:
     capacity: 100
     refill_rate: 10
     cost: 1
+
+  global_api:
+    capacity: 1000
+    refill_rate: 100
+    cost: 1
+
+  global_ml:
+    capacity: 500
+    refill_rate: 20
+    cost: 5
+
+  global_generation:
+    capacity: 300
+    refill_rate: 10
+    cost: 8
+
+  global_auditory:
+    capacity: 300
+    refill_rate: 20
+    cost: 10
+
+  global_visual:
+    capacity: 300
+    refill_rate: 20
+    cost: 12
+
+  global_multimodal:
+    capacity: 400
+    refill_rate: 20
+    cost: 20
+
+  ip_api:
+    capacity: 120
+    refill_rate: 2
+    cost: 1
+
+  ip_authentication:
+    capacity: 20
+    refill_rate: 0.2
+    cost: 1
