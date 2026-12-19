@@ -11,11 +11,7 @@ from backend.app.schemas.communication import (
 )
 
 
-CONFIG_PATH = (
-    Path(__file__).parent
-    / "configs"
-    / "policy.yaml"
-)
+CONFIG_PATH = Path(__file__).parent / "configs" / "policy.yaml"
 
 
 @lru_cache(maxsize=1)
@@ -25,7 +21,6 @@ def load_policy():
         "r",
         encoding="utf-8",
     ) as file:
-
         return yaml.safe_load(file)
 
 
@@ -111,7 +106,6 @@ def assess_risk(
 ) -> RiskAssessment:
 
     if toxicity_score is None:
-
         return RiskAssessment(
             level="unknown",
             tone_label="unknown",
@@ -136,46 +130,29 @@ def assess_risk(
 
     reasons = []
 
-    formal_context = (
-        context.formality == "formal"
-        or context.relationship == "client"
-    )
+    formal_context = context.formality == "formal" or context.relationship == "client"
 
     if toxicity_score >= high:
-
-        reasons.append(
-            "The toxicity model returned a high score."
-        )
+        reasons.append("The toxicity model returned a high score.")
 
     elif toxicity_score >= medium:
-
-        reasons.append(
-            "The toxicity model returned an elevated score."
-        )
+        reasons.append("The toxicity model returned an elevated score.")
 
     if rudeness:
-
-        reasons.append(
-            "Potentially impolite wording was detected."
-        )
+        reasons.append("Potentially impolite wording was detected.")
 
     if sensitivity:
-
-        reasons.append(
-            "The message contains a potentially sensitive topic."
-        )
+        reasons.append("The message contains a potentially sensitive topic.")
 
     if formal_context and rudeness:
-
         reasons.append(
-            "The wording may be unsuitable for the selected "
-            "professional context."
+            "The wording may be unsuitable for the selected professional context."
         )
 
         classification = policy.get(
-        "risk_classification",
-        {},
-    )
+            "risk_classification",
+            {},
+        )
 
     high_risk_policy = classification.get(
         "high_risk",
@@ -194,16 +171,10 @@ def assess_risk(
         )
     )
 
-    has_corroboration = bool(
-        corroborating_indicators.intersection(rudeness)
-    )
+    has_corroboration = bool(corroborating_indicators.intersection(rudeness))
 
-    is_high_risk = (
-        toxicity_score >= high
-        and (
-            not require_corroboration
-            or has_corroboration
-        )
+    is_high_risk = toxicity_score >= high and (
+        not require_corroboration or has_corroboration
     )
 
     if is_high_risk:
@@ -219,10 +190,7 @@ def assess_risk(
         tone = "no_clear_tone_issue"
 
     if not reasons:
-
-        reasons.append(
-            "No clear communication risk was detected."
-        )
+        reasons.append("No clear communication risk was detected.")
 
     return RiskAssessment(
         level=level,

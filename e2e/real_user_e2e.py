@@ -1,5 +1,3 @@
-
-
 from __future__ import annotations
 
 import re
@@ -97,7 +95,6 @@ def isolated_client(
             toxicity_score=0.91,
             model_name="e2e-fake-model",
         )
-
 
     try:
         journey.step = "Connect to PostgreSQL test database"
@@ -229,30 +226,30 @@ def run(journey: Journey) -> None:
 
         print(
             {
-        "status": result.get("status"),
-        "risk_level": risk.get("level"),
-        "risk_score": risk.get("score"),
-        "rudeness_indicators": risk.get("rudeness_indicators"),
-        "action": result.get("action"),
-        "mascot_expression": result.get("mascot_expression"),
-             },
+                "status": result.get("status"),
+                "risk_level": risk.get("level"),
+                "toxicity_score": risk.get("toxicity_score"),
+                "rudeness_indicators": risk.get("rudeness_indicators"),
+                "action": result.get("action"),
+                "mascot_expression": result.get("mascot_expression"),
+            },
             flush=True,
         )
 
         journey.check(
-    "Communication analysis completed",
-    result["status"] == "completed",
-    )
+            "Communication analysis completed",
+            result["status"] == "completed",
+        )
 
         journey.check(
-    "Communication classified as high risk",
-    risk["level"] == "high",
-    )
+            "Communication classified as high risk",
+            risk["level"] == "high",
+        )
 
         journey.check(
-    "High-risk email held by simulated gate",
-    result["action"] == "hold",
-)
+            "High-risk email held by simulated gate",
+            result["action"] == "hold",
+        )
 
         journey.check(
             "PII masking and signed Coach receipt",

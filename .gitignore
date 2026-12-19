@@ -112,3 +112,6 @@ frontend/.env.*
 *.pt
 *.pth
 *.onnx
+
+intelligence_debug.txt
+test_results.txt

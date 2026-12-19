@@ -30,9 +30,7 @@ from backend.app.intelligence.orchestrator import (
 
 def test_email_masking():
 
-    result = mask_pii(
-        "Contact example@gmail.com"
-    )
+    result = mask_pii("Contact example@gmail.com")
 
     assert "example@gmail.com" not in result.masked_text
 
@@ -43,9 +41,7 @@ def test_email_masking():
 
 def test_secret_masking():
 
-    result = mask_pii(
-        "password: hello123"
-    )
+    result = mask_pii("password: hello123")
 
     assert "hello123" not in result.masked_text
 
@@ -76,10 +72,7 @@ def test_condescending_language():
 
     assert result.level == "medium"
 
-    assert (
-        "condescending_language"
-        in result.rudeness_indicators
-    )
+    assert "condescending_language" in result.rudeness_indicators
 
 
 def test_sensitive_topic_not_automatically_rude():
