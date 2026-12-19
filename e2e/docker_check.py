@@ -48,14 +48,8 @@ def main() -> int:
 
         host, _, value = address.rpartition(":")
 
-        if (
-            host != "127.0.0.1"
-            or not value.isdecimal()
-            or not 0 < int(value) <= 65535
-        ):
-            raise RuntimeError(
-                f"Unexpected port mapping for {service}"
-            )
+        if host != "127.0.0.1" or not value.isdecimal() or not 0 < int(value) <= 65535:
+            raise RuntimeError(f"Unexpected port mapping for {service}")
 
         return value
 
@@ -66,9 +60,7 @@ def main() -> int:
         return 0
 
     if sys.argv[1:]:
-        raise SystemExit(
-            "Usage: python e2e/docker_check.py [--config-only]"
-        )
+        raise SystemExit("Usage: python e2e/docker_check.py [--config-only]")
 
     subprocess.run(
         ["docker", "info", "--format", "{{.ServerVersion}}"],
@@ -117,9 +109,7 @@ def main() -> int:
         )
 
         if db != "tone_neuron_test" or pong != "PONG":
-            raise RuntimeError(
-                "Container readiness probes failed"
-            )
+            raise RuntimeError("Container readiness probes failed")
 
         postgres_port = port("postgres", 5432)
         redis_port = port("redis", 6379)
@@ -130,9 +120,7 @@ def main() -> int:
             f"@127.0.0.1:{postgres_port}/{db}"
         )
 
-        redis_url = (
-            f"redis://127.0.0.1:{redis_port}/0"
-        )
+        redis_url = f"redis://127.0.0.1:{redis_port}/0"
 
         test_env = dict(
             os.environ,
@@ -144,6 +132,8 @@ def main() -> int:
             TEST_DATABASE_URL=database_url,
             DATABASE_URL_OVERRIDE=database_url,
             REDIS_URL=redis_url,
+            TONE_TEST_REDIS_URL=redis_url,
+            OTP_HASH_SECRET=secrets.token_hex(32),
             JWT_SECRET_KEY=secrets.token_urlsafe(48),
             ML_SERVICE_API_KEY=secrets.token_urlsafe(32),
             BREVO_API_KEY=secrets.token_urlsafe(32),

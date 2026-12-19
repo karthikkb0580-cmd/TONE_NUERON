@@ -1,9 +1,9 @@
 import subprocess
 import sys
 from unittest.mock import Mock
-from sqlalchemy.engine import make_url
 
 import pytest
+from sqlalchemy.engine import make_url
 
 from e2e import docker_check
 
@@ -49,11 +49,14 @@ def test_runs_both_checks_and_propagates_failure(
     ]
     for call in tests:
         env = call.kwargs["env"]
+        assert env["TONE_TEST_REDIS_URL"] == env["REDIS_URL"]
+        assert env["REDIS_URL"] == "redis://127.0.0.1:35502/0"
+        assert len(env["OTP_HASH_SECRET"]) >= 32
         assert env["POSTGRES_DB"] == "tone_neuron_test"
         assert env["POSTGRES_PORT"] == "35501"
         assert env["TEST_DATABASE_URL"]
         assert env["DATABASE_URL_OVERRIDE"] == env["TEST_DATABASE_URL"]
-        database_url = make_url(env["TEST_DATABASE_URL"])   
+        database_url = make_url(env["TEST_DATABASE_URL"])
         assert database_url.get_backend_name() == "postgresql"
         assert database_url.database == env["POSTGRES_DB"]
         assert database_url.username == env["POSTGRES_USER"]
