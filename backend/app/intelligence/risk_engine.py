@@ -172,28 +172,50 @@ def assess_risk(
             "professional context."
         )
 
-    if (
+        classification = policy.get(
+        "risk_classification",
+        {},
+    )
+
+    high_risk_policy = classification.get(
+        "high_risk",
+        {},
+    )
+
+    require_corroboration = high_risk_policy.get(
+        "require_linguistic_corroboration",
+        True,
+    )
+
+    corroborating_indicators = set(
+        high_risk_policy.get(
+            "corroborating_indicators",
+            ["personal_insult"],
+        )
+    )
+
+    has_corroboration = bool(
+        corroborating_indicators.intersection(rudeness)
+    )
+
+    is_high_risk = (
         toxicity_score >= high
-        and "personal_insult" in rudeness
-    ):
+        and (
+            not require_corroboration
+            or has_corroboration
+        )
+    )
 
+    if is_high_risk:
         level = "high"
-
         tone = "potentially_hostile"
 
-    elif (
-        toxicity_score >= medium
-        or rudeness
-    ):
-
+    elif toxicity_score >= medium or rudeness:
         level = "medium"
-
         tone = "potentially_blunt"
 
     else:
-
         level = "low"
-
         tone = "no_clear_tone_issue"
 
     if not reasons:

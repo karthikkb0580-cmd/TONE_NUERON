@@ -1,53 +1,84 @@
-import pytest
+import os
 
-from sqlalchemy import URL, create_engine
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
-from fastapi.testclient import TestClient
-
-from backend.app.main import app
 from backend.app.database.session import Base, get_db
-
-from backend.app.models.user import User, UserPreferences
+from backend.app.main import app
 from backend.app.models.email_otp import EmailOTP
 from backend.app.models.refresh_token import RefreshToken
-from backend.app.models.used_refresh_token import UsedRefreshToken
 from backend.app.models.security_event import SecurityEvent
-
-from backend.app.core.config import settings
+from backend.app.models.used_refresh_token import UsedRefreshToken
+from backend.app.models.user import User, UserPreferences
 from backend.app.services import otp_service
 
 
 TEST_DATABASE_NAME = "tone_neuron_test"
 
-TEST_DATABASE_URL = URL.create(
-    drivername="postgresql+psycopg",
-    username=settings.POSTGRES_USER,
-    password=settings.POSTGRES_PASSWORD,
-    host=settings.POSTGRES_HOST,
-    port=settings.POSTGRES_PORT,
-    database=TEST_DATABASE_NAME,
-)
-
-assert TEST_DATABASE_URL.database == TEST_DATABASE_NAME
-
 
 @pytest.fixture(scope="session")
 def test_engine():
 
+    database_url = os.environ.get("TEST_DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError(
+            "TEST_DATABASE_URL is missing. "
+            "Run python e2e/docker_check.py"
+        )
+
+    url = make_url(database_url)
+
+    if url.get_backend_name() != "postgresql":
+        raise RuntimeError(
+            "Tests require PostgreSQL"
+        )
+
+    if url.database != TEST_DATABASE_NAME:
+        raise RuntimeError(
+            "Unsafe test database name"
+        )
+
+    if url.host not in {"127.0.0.1", "localhost"}:
+        raise RuntimeError(
+            "Tests require a local isolated database"
+        )
+
     engine = create_engine(
-        TEST_DATABASE_URL,
+        url,
         pool_pre_ping=True,
+        connect_args={"connect_timeout": 5},
     )
 
-    # Reset only the dedicated test database.
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    initialized = False
 
-    yield engine
+    try:
+        with engine.connect() as connection:
+            database_name = connection.execute(
+                text("SELECT current_database()")
+            ).scalar_one()
 
-    Base.metadata.drop_all(bind=engine)
-    engine.dispose()
+            if database_name != TEST_DATABASE_NAME:
+                raise RuntimeError(
+                    "Unsafe test database connection"
+                )
+
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
+
+        initialized = True
+
+        yield engine
+
+    finally:
+        try:
+            if initialized:
+                Base.metadata.drop_all(bind=engine)
+        finally:
+            engine.dispose()
 
 
 @pytest.fixture
@@ -56,20 +87,24 @@ def db_session(test_engine):
     connection = test_engine.connect()
     transaction = connection.begin()
 
-    TestingSessionLocal = sessionmaker(
+    testing_session = sessionmaker(
         bind=connection,
         autoflush=False,
         autocommit=False,
         join_transaction_mode="create_savepoint",
     )
 
-    db = TestingSessionLocal()
+    db = testing_session()
 
     try:
         yield db
+
     finally:
         db.close()
-        transaction.rollback()
+
+        if transaction.is_active:
+            transaction.rollback()
+
         connection.close()
 
 
@@ -85,10 +120,12 @@ def client(db_session, monkeypatch, sent_otps):
         recipient_email: str,
         otp: str,
     ):
-        sent_otps.append({
-            "email": recipient_email,
-            "otp": otp,
-        })
+        sent_otps.append(
+            {
+                "email": recipient_email,
+                "otp": otp,
+            }
+        )
 
     monkeypatch.setattr(
         otp_service,
@@ -104,5 +141,9 @@ def client(db_session, monkeypatch, sent_otps):
     try:
         with TestClient(app) as test_client:
             yield test_client
+
     finally:
-        app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(
+            get_db,
+            None,
+        )

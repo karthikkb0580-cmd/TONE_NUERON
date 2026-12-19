@@ -1,6 +1,7 @@
 import subprocess
 import sys
 from unittest.mock import Mock
+from sqlalchemy.engine import make_url
 
 import pytest
 
@@ -50,11 +51,19 @@ def test_runs_both_checks_and_propagates_failure(
         env = call.kwargs["env"]
         assert env["POSTGRES_DB"] == "tone_neuron_test"
         assert env["POSTGRES_PORT"] == "35501"
-        assert env["DATABASE_URL_OVERRIDE"] == ""
+        assert env["TEST_DATABASE_URL"]
+        assert env["DATABASE_URL_OVERRIDE"] == env["TEST_DATABASE_URL"]
+        database_url = make_url(env["TEST_DATABASE_URL"])   
+        assert database_url.get_backend_name() == "postgresql"
+        assert database_url.database == env["POSTGRES_DB"]
+        assert database_url.username == env["POSTGRES_USER"]
+        assert database_url.password == env["POSTGRES_PASSWORD"]
+        assert database_url.host == env["POSTGRES_HOST"]
+        assert database_url.port == int(env["POSTGRES_PORT"])
         assert env["REDIS_URL"] == "redis://127.0.0.1:35502/0"
-    assert calls[-1].args[0][-2:] == ["down", "--volumes"]
-    assert calls[-1].args[0][3] == calls[0].args[0][3]
-    assert calls[-1].args[0][3].startswith("tone-check-")
+        assert calls[-1].args[0][-2:] == ["down", "--volumes"]
+        assert calls[-1].args[0][3] == calls[0].args[0][3]
+        assert calls[-1].args[0][3].startswith("tone-check-")
 
 
 @pytest.mark.parametrize("failure", [{"pong": "ERR"}, {"host": "0.0.0.0"}])

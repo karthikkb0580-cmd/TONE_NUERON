@@ -30,3 +30,13 @@ mascot:
   suggest: thinking
   hold: alert
   unavailable: worried
+
+risk_classification:
+  high_risk:
+    require_linguistic_corroboration: true
+    corroborating_indicators:
+      - personal_insult
+      - accusatory_language
+      - dismissive_language
+      - impatient_language
+      - condescending_language

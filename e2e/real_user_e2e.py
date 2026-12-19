@@ -1,9 +1,4 @@
-"""Phase 0 synthetic user journey; real PostgreSQL and Redis, stub external providers.
 
-Run against the dedicated tone_neuron_test database, never the application DB.
-The database transaction (including any schema setup) is rolled back on exit.
-Future phase checks must be added when their features are implemented.
-"""
 
 from __future__ import annotations
 
@@ -90,9 +85,19 @@ def isolated_client(
 
     async def fake_inference(data) -> AIResponse:
         assert "private-contact@example.org" not in data.text
-        return AIResponse(
-            feature="toxicity", toxicity_score=0.91, model_name="e2e-fake-model"
+        assert "[EMAIL]" in data.text
+
+        print(
+            "DEBUG: Fake ML provider invoked with masked input",
+            flush=True,
         )
+
+        return AIResponse(
+            feature="toxicity",
+            toxicity_score=0.91,
+            model_name="e2e-fake-model",
+        )
+
 
     try:
         journey.step = "Connect to PostgreSQL test database"
@@ -219,10 +224,36 @@ def run(journey: Journey) -> None:
             },
         )
         result = journey.request("Analyze consented email", response)
-        journey.check(
-            "High risk and hold for simulated gate",
-            result["risk"]["level"] == "high" and result["action"] == "hold",
+
+        risk = result["risk"]
+
+        print(
+            {
+        "status": result.get("status"),
+        "risk_level": risk.get("level"),
+        "risk_score": risk.get("score"),
+        "rudeness_indicators": risk.get("rudeness_indicators"),
+        "action": result.get("action"),
+        "mascot_expression": result.get("mascot_expression"),
+             },
+            flush=True,
         )
+
+        journey.check(
+    "Communication analysis completed",
+    result["status"] == "completed",
+    )
+
+        journey.check(
+    "Communication classified as high risk",
+    risk["level"] == "high",
+    )
+
+        journey.check(
+    "High-risk email held by simulated gate",
+    result["action"] == "hold",
+)
+
         journey.check(
             "PII masking and signed Coach receipt",
             result["privacy_entities"].get("EMAIL") == 1
