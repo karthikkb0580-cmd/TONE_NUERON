@@ -40,14 +40,7 @@ class MemoryStore:
             ):
                 raise MemoryValidationError("Invalid memory key component.")
 
-        return ":".join(
-            (
-                self.config.memory_key_prefix,
-                namespace,
-                owner_id,
-                identifier,
-            )
-        )
+        return f"{self.config.memory_key_prefix}:{namespace}:{owner_id}:{identifier}"
 
     def validate_ttl(self, ttl: int) -> None:
         if type(ttl) is not int or ttl <= 0:
