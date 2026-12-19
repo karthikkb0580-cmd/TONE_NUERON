@@ -1,0 +1,67 @@
+version: 1
+
+policies:
+  general_api:
+    capacity: 60
+    refill_rate: 1
+    cost: 1
+
+  authentication:
+    capacity: 5
+    refill_rate: 0.05
+    cost: 1
+
+  registration:
+    capacity: 3
+    refill_rate: 0.01
+    cost: 1
+
+  ml_inference:
+    capacity: 100
+    refill_rate: 2
+    cost: 5
+
+  grammar:
+    capacity: 60
+    refill_rate: 1
+    cost: 2
+
+  toxicity:
+    capacity: 60
+    refill_rate: 1
+    cost: 3
+
+  sarcasm:
+    capacity: 60
+    refill_rate: 1
+    cost: 5
+
+  response_generation:
+    capacity: 100
+    refill_rate: 1
+    cost: 8
+
+  auditory:
+    capacity: 120
+    refill_rate: 4
+    cost: 10
+
+  visual:
+    capacity: 120
+    refill_rate: 4
+    cost: 12
+
+  multimodal:
+    capacity: 150
+    refill_rate: 3
+    cost: 20
+
+  coach:
+    capacity: 80
+    refill_rate: 1
+    cost: 5
+
+  websocket:
+    capacity: 100
+    refill_rate: 10
+    cost: 1
