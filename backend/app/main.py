@@ -110,3 +110,7 @@ app.include_router(analysis_router)
 from backend.app.api.coach import router as coach_router
 
 app.include_router(coach_router)
+
+from backend.app.security.api_setup import configure_tone_shield
+
+configure_tone_shield(app)

@@ -1,0 +1,50 @@
+version: 1
+
+protected_prefix: "/api/"
+
+excluded_paths:
+  - "/"
+  - "/health"
+  - "/ready"
+  - "/docs"
+  - "/redoc"
+  - "/openapi.json"
+
+default_policies:
+  - global_api
+  - ip_api
+
+endpoints:
+  - path: "/api/v1/auth/register"
+    methods:
+      - POST
+    policies:
+      - registration
+      - ip_authentication
+
+  - path: "/api/v1/auth/"
+    methods:
+      - POST
+    policies:
+      - authentication
+      - ip_authentication
+
+  - path: "/api/v1/analysis"
+    methods:
+      - POST
+    policies:
+      - ml_inference
+      - global_ml
+
+  - path: "/api/v1/ai"
+    methods:
+      - POST
+    policies:
+      - ml_inference
+      - global_ml
+
+  - path: "/api/v1/coach"
+    methods:
+      - POST
+    policies:
+      - coach
