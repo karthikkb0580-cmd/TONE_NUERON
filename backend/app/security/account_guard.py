@@ -103,7 +103,6 @@ class AccountSecurityGuard:
             )
         )
 
-
 async def enforce_account_security(
     request: Request,
     user_id: UUID,
@@ -116,6 +115,23 @@ async def enforce_account_security(
 
     if not account_config.account_security_enabled:
         return
+
+    identity = str(UUID(str(user_id)))
+
+    enforced_identity = getattr(
+        request.state,
+        "tone_shield_enforced_identity",
+        None,
+    )
+
+    if enforced_identity == identity:
+        return
+
+    if enforced_identity is not None:
+        raise HTTPException(
+            status_code=403,
+            detail="Conflicting authenticated identity.",
+        )
 
     guard = getattr(
         request.app.state,
@@ -166,3 +182,5 @@ async def enforce_account_security(
                 "Retry-After": str(retry_after),
             },
         )
+
+    request.state.tone_shield_enforced_identity = identity

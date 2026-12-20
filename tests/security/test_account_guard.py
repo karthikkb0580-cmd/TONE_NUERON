@@ -209,3 +209,75 @@ def test_missing_account_guard():
         response = client.get("/api/v1/profile")
 
     assert response.status_code == 503
+
+def test_duplicate_account_enforcement():
+    app = FastAPI()
+
+    guard = AsyncMock()
+
+    guard.enforce.return_value = SimpleNamespace(
+        allowed=True,
+        retry_after=0,
+    )
+
+    app.state.tone_shield_account_guard = guard
+
+    user_id = uuid4()
+
+    @app.get("/api/v1/profile")
+    async def profile(request: Request):
+        await enforce_account_security(
+            request,
+            user_id,
+        )
+
+        await enforce_account_security(
+            request,
+            user_id,
+        )
+
+        return {"status": "allowed"}
+
+    with TestClient(app) as client:
+        response = client.get("/api/v1/profile")
+
+    assert response.status_code == 200
+
+    guard.enforce.assert_awaited_once()
+
+
+def test_conflicting_account_identity():
+    app = FastAPI()
+
+    guard = AsyncMock()
+
+    guard.enforce.return_value = SimpleNamespace(
+        allowed=True,
+        retry_after=0,
+    )
+
+    app.state.tone_shield_account_guard = guard
+
+    first_user = uuid4()
+    second_user = uuid4()
+
+    @app.get("/api/v1/profile")
+    async def profile(request: Request):
+        await enforce_account_security(
+            request,
+            first_user,
+        )
+
+        await enforce_account_security(
+            request,
+            second_user,
+        )
+
+        return {"status": "allowed"}
+
+    with TestClient(app) as client:
+        response = client.get("/api/v1/profile")
+
+    assert response.status_code == 403
+
+    guard.enforce.assert_awaited_once()
