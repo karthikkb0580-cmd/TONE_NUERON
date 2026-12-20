@@ -10,6 +10,13 @@ from fastapi import (
     Request,
 )
 
+from fastapi import Request
+from starlette.concurrency import run_in_threadpool
+
+from backend.app.security.account_guard import (
+    enforce_account_security,
+)
+
 from fastapi.security import (
     HTTPAuthorizationCredentials,
     HTTPBearer,
@@ -217,10 +224,36 @@ def get_current_session(
     return session
 
 
-def get_current_user(
+async def get_current_user(
+    request: Request,
     session: RefreshToken = Depends(get_current_session),
     db: Session = Depends(get_db),
 ) -> User:
+
+    user = await run_in_threadpool(
+        db.get,
+        User,
+        session.user_id,
+    )
+
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=401,
+            detail="User not found or inactive.",
+        )
+
+    if not user.is_verified:
+        raise HTTPException(
+            status_code=403,
+            detail="Email verification required.",
+        )
+
+    await enforce_account_security(
+        request,
+        user.id,
+    )
+
+    return user
 
     user = db.get(
         User,
