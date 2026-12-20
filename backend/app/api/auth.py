@@ -186,13 +186,20 @@ def get_current_session(
             credentials.credentials,
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM],
-        )
-
-        if payload.get("type") != "access":
-            raise ValueError("Invalid token type")
-
-        user_id = UUID(payload["sub"])
-        session_id = UUID(payload["sid"])
+            options={
+                "require": [
+                "exp",
+                "iat",
+                "sub",
+                "sid",
+                "type",
+            ],
+            "verify_signature": True,
+            "verify_exp": True,
+            "verify_iat": True,
+        },
+    )
+       
 
     except (
         jwt.InvalidTokenError,
@@ -222,7 +229,6 @@ def get_current_session(
         )
 
     return session
-
 
 async def get_current_user(
     request: Request,
@@ -254,31 +260,3 @@ async def get_current_user(
     )
 
     return user
-
-    user = db.get(
-        User,
-        session.user_id,
-    )
-
-    if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=401,
-            detail="User not found or inactive.",
-        )
-
-    if not user.is_verified:
-        raise HTTPException(
-            status_code=403,
-            detail="Email verification required.",
-        )
-
-    return user
-
-@router.get(
-    "/me",
-    response_model=UserResponse,
-)
-def get_me(
-    current_user: User = Depends(get_current_user),
-):
-    return current_user
