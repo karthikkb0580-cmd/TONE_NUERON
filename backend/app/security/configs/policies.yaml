@@ -105,3 +105,38 @@ policies:
     capacity: 20
     refill_rate: 0.2
     cost: 1
+
+  user_api:
+    capacity: 120
+    refill_rate: 2
+    cost: 1
+
+  user_ml:
+    capacity: 100
+    refill_rate: 2
+    cost: 5
+
+  user_generation:
+    capacity: 80
+    refill_rate: 1
+    cost: 8
+
+  user_coach:
+    capacity: 80
+    refill_rate: 1
+    cost: 5
+
+  user_auditory:
+    capacity: 120
+    refill_rate: 4
+    cost: 10
+
+  user_visual:
+    capacity: 120
+    refill_rate: 4
+    cost: 12
+
+  user_multimodal:
+    capacity: 150
+    refill_rate: 3
+    cost: 20
