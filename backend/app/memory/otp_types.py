@@ -25,6 +25,11 @@ class OTPVerificationResult(BaseModel):
         ge=0,
     )
 
+    retry_after: int = Field(
+        default=0,
+        ge=0,
+    )
+
     @property
     def verified(self) -> bool:
         return self.status == OTPStatus.VERIFIED
