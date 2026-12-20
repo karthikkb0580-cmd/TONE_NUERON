@@ -10,15 +10,25 @@ from backend.app.memory.exceptions import (
     MemoryUnavailableError,
     MemoryValidationError,
 )
-from backend.app.memory.otp_config import OTPSettings, get_otp_settings
+from backend.app.memory.otp_config import (
+    OTPSettings,
+    get_otp_settings,
+)
 from backend.app.memory.otp_crypto import OTPCrypto
-from backend.app.memory.otp_scripts import ISSUE_OTP_SCRIPT, VERIFY_OTP_SCRIPT
+from backend.app.memory.otp_scripts import (
+    ISSUE_OTP_SCRIPT,
+    VERIFY_OTP_SCRIPT,
+    REVOKE_CHALLENGE_SCRIPT,
+)
 from backend.app.memory.otp_types import (
     OTPPurpose,
     OTPStatus,
     OTPVerificationResult,
 )
-from backend.app.memory.security_budget import BudgetType, OTPSecurityBudget
+from backend.app.memory.security_budget import (
+    BudgetType,
+    OTPSecurityBudget,
+)
 from backend.app.memory.security_config import (
     OTPSecuritySettings,
     get_otp_security_settings,
@@ -31,6 +41,7 @@ class OTPIssueResult:
     otp: str | None = field(default=None, repr=False)
     expires_in: int = 0
     retry_after: int = 0
+    challenge_id: str | None = field(default=None, repr=False)
 
 
 class OTPEngine:
@@ -42,7 +53,9 @@ class OTPEngine:
     ):
         self.client = client
         self.config = config or get_otp_settings()
-        self.security_config = security_config or get_otp_security_settings()
+        self.security_config = (
+            security_config or get_otp_security_settings()
+        )
         self.crypto = OTPCrypto(self.config)
         self.prefix = get_memory_settings().memory_key_prefix
 
@@ -59,11 +72,19 @@ class OTPEngine:
         owner_id: str,
         purpose: OTPPurpose,
     ) -> tuple[str, str]:
-        if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,128}", owner_id):
-            raise MemoryValidationError("Invalid OTP owner identifier.")
+
+        if not re.fullmatch(
+            r"[a-zA-Z0-9_.-]{1,128}",
+            owner_id,
+        ):
+            raise MemoryValidationError(
+                "Invalid OTP owner identifier."
+            )
 
         purpose = OTPPurpose(purpose)
+
         scope = f"{owner_id}:{purpose.value}"
+
         base = f"{self.prefix}:otp:{{{scope}}}"
 
         return (
@@ -76,9 +97,13 @@ class OTPEngine:
         owner_id: str,
         purpose: OTPPurpose,
     ) -> OTPIssueResult:
+
         purpose = OTPPurpose(purpose)
 
-        challenge_key, cooldown_key = self.keys(owner_id, purpose)
+        challenge_key, cooldown_key = self.keys(
+            owner_id,
+            purpose,
+        )
 
         issuance_key = self.budget.key(
             owner_id,
@@ -101,6 +126,7 @@ class OTPEngine:
         )
 
         challenge_id = secrets.token_hex(16)
+
         otp = self.crypto.generate()
 
         digest = self.crypto.digest(
@@ -127,6 +153,7 @@ class OTPEngine:
                 issuance_window,
                 verification_limit,
             )
+
         except RedisError as exc:
             raise MemoryUnavailableError(
                 "OTP issuance is unavailable."
@@ -155,6 +182,7 @@ class OTPEngine:
             status=OTPStatus.ISSUED,
             otp=otp,
             expires_in=duration,
+            challenge_id=challenge_id,
         )
 
     async def verify(
@@ -163,9 +191,13 @@ class OTPEngine:
         purpose: OTPPurpose,
         otp: str,
     ) -> OTPVerificationResult:
+
         purpose = OTPPurpose(purpose)
 
-        challenge_key, _ = self.keys(owner_id, purpose)
+        challenge_key, _ = self.keys(
+            owner_id,
+            purpose,
+        )
 
         verification_key = self.budget.key(
             owner_id,
@@ -178,14 +210,16 @@ class OTPEngine:
         )
 
         try:
-            challenge_id, expected_digest = await self.client.hmget(
-                challenge_key,
-                ["challenge_id", "digest"],
+            challenge_id, expected_digest = (
+                await self.client.hmget(
+                    challenge_key,
+                    ["challenge_id", "digest"],
+                )
             )
 
             if challenge_id is None and expected_digest is None:
                 return OTPVerificationResult(
-                    status=OTPStatus.EXPIRED
+                    status=OTPStatus.EXPIRED,
                 )
 
             if challenge_id is None or expected_digest is None:
@@ -199,12 +233,18 @@ class OTPEngine:
             if isinstance(expected_digest, bytes):
                 expected_digest = expected_digest.decode("ascii")
 
-            if not re.fullmatch(r"[0-9a-f]{32}", challenge_id):
+            if not re.fullmatch(
+                r"[0-9a-f]{32}",
+                challenge_id,
+            ):
                 raise MemoryUnavailableError(
                     "Invalid OTP challenge identifier."
                 )
 
-            if not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+            if not re.fullmatch(
+                r"[0-9a-f]{64}",
+                expected_digest,
+            ):
                 raise MemoryUnavailableError(
                     "Invalid OTP digest state."
                 )
@@ -259,11 +299,54 @@ class OTPEngine:
         owner_id: str,
         purpose: OTPPurpose,
     ) -> bool:
-        challenge_key, _ = self.keys(owner_id, purpose)
+
+        challenge_key, _ = self.keys(
+            owner_id,
+            purpose,
+        )
 
         try:
-            return bool(await self.client.delete(challenge_key))
+            return bool(
+                await self.client.delete(challenge_key)
+            )
+
         except RedisError as exc:
             raise MemoryUnavailableError(
                 "OTP revocation is unavailable."
+            ) from exc
+
+    async def revoke_challenge(
+        self,
+        owner_id: str,
+        purpose: OTPPurpose,
+        challenge_id: str,
+    ) -> bool:
+
+        if not re.fullmatch(
+            r"[0-9a-f]{32}",
+            challenge_id,
+        ):
+            raise MemoryValidationError(
+                "Invalid OTP challenge identifier."
+            )
+
+        challenge_key, cooldown_key = self.keys(
+            owner_id,
+            purpose,
+        )
+
+        try:
+            result = await self.client.eval(
+                REVOKE_CHALLENGE_SCRIPT,
+                2,
+                challenge_key,
+                cooldown_key,
+                challenge_id,
+            )
+
+            return bool(result)
+
+        except RedisError as exc:
+            raise MemoryUnavailableError(
+                "OTP recovery unavailable."
             ) from exc

@@ -1,8 +1,14 @@
 ﻿import logging
+import random
+import time
+
 import httpx
 
 from backend.app.core.config import settings
 from backend.app.core.exceptions import EmailDeliveryError
+from backend.app.services.email_config import (
+    get_email_delivery_settings,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -14,61 +20,94 @@ def send_email(
     body: str,
 ) -> None:
 
-    try:
+    config = get_email_delivery_settings()
 
-        response = httpx.post(
-            "https://api.brevo.com/v3/smtp/email",
-            headers={
-                "accept": "application/json",
-                "api-key": settings.BREVO_API_KEY,
-                "content-type": "application/json",
-            },
-            json={
-                "sender": {
-                    "name": settings.EMAIL_FROM_NAME,
-                    "email": settings.EMAIL_FROM,
-                },
-                "to": [
-                    {
-                        "email": recipient_email
-                    }
-                ],
-                "subject": subject,
-                "textContent": body,
-            },
-            timeout=15,
-        )
+    headers = {
+        "accept": "application/json",
+        "api-key": settings.BREVO_API_KEY,
+        "content-type": "application/json",
+    }
 
-        response.raise_for_status()
+    payload = {
+        "sender": {
+            "name": settings.EMAIL_FROM_NAME,
+            "email": settings.EMAIL_FROM,
+        },
+        "to": [
+            {"email": recipient_email}
+        ],
+        "subject": subject,
+        "textContent": body,
+    }
 
-        if not response.json().get("messageId"):
-            raise EmailDeliveryError()
+    for attempt in range(
+        1,
+        config.email_delivery_max_attempts + 1,
+    ):
+        try:
+            response = httpx.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers=headers,
+                json=payload,
+                timeout=config.email_delivery_timeout,
+            )
 
-    except EmailDeliveryError:
+            response.raise_for_status()
 
-        raise
+            result = response.json()
 
-    except httpx.HTTPStatusError as exc:
+            if not isinstance(result, dict):
+                raise EmailDeliveryError()
 
-        logger.error(
-            "Brevo rejected email request: HTTP %s",
-            exc.response.status_code,
-        )
+            message_id = result.get("messageId")
 
-        raise EmailDeliveryError() from exc
+            if not isinstance(message_id, str) or not message_id.strip():
+                raise EmailDeliveryError()
 
-    except Exception as exc:
+            logger.info("Email request accepted by Brevo")
 
-        logger.error(
-            "Email delivery failed: %s",
-            type(exc).__name__,
-        )
+            return
 
-        raise EmailDeliveryError() from exc
+        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
 
-    logger.info(
-        "Email request accepted by Brevo"
-    )
+            logger.warning(
+                "Email connection failure: attempt=%s",
+                attempt,
+            )
+
+            if attempt >= config.email_delivery_max_attempts:
+                raise EmailDeliveryError() from exc
+
+            delay = min(
+                config.email_delivery_max_delay,
+                config.email_delivery_retry_delay
+                * (2 ** (attempt - 1)),
+            )
+
+            time.sleep(random.uniform(0, delay))
+
+        except httpx.HTTPStatusError as exc:
+
+            logger.warning(
+                "Email provider rejected request: status=%s",
+                exc.response.status_code,
+            )
+
+            raise EmailDeliveryError() from exc
+
+        except EmailDeliveryError:
+            raise
+
+        except Exception as exc:
+
+            logger.error(
+                "Email delivery outcome uncertain: type=%s",
+                type(exc).__name__,
+            )
+
+            raise EmailDeliveryError() from exc
+
+    raise EmailDeliveryError()
 
 
 def send_verification_email(

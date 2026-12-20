@@ -154,3 +154,23 @@ end
 
 return {2, remaining, 0}
 """
+
+REVOKE_CHALLENGE_SCRIPT = """
+local challenge = redis.call(
+    'HGET', KEYS[1], 'challenge_id'
+)
+
+if not challenge or challenge ~= ARGV[1] then
+    return 0
+end
+
+redis.call('DEL', KEYS[1])
+
+local cooldown = redis.call('GET', KEYS[2])
+
+if cooldown and cooldown == ARGV[1] then
+    redis.call('DEL', KEYS[2])
+end
+
+return 1
+"""
