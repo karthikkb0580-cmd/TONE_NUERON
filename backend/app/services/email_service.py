@@ -1,4 +1,5 @@
-﻿import logging
+from backend.app.memory.otp_config import get_otp_settings
+import logging
 import random
 import time
 
@@ -122,7 +123,7 @@ def send_verification_email(
             "Welcome to Tone Neuron!\n\n"
             f"Your verification code is: {otp}\n\n"
             f"This code expires in "
-            f"{settings.OTP_EXPIRE_MINUTES} minutes.\n\n"
+            f"{get_otp_settings().memory_otp_ttl} seconds.\n\n"
             "Never share this code with anyone."
         ),
     )
@@ -140,7 +141,7 @@ def send_password_reset_email(
             "We received a password reset request.\n\n"
             f"Your password reset code is: {otp}\n\n"
             f"This code expires in "
-            f"{settings.OTP_EXPIRE_MINUTES} minutes.\n\n"
+            f"{get_otp_settings().memory_otp_ttl} seconds.\n\n"
             "If you did not request a password reset, "
             "ignore this email."
         ),

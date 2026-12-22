@@ -29,12 +29,6 @@ def reset_email_mock(monkeypatch):
 
     monkeypatch.setattr(
         password_reset_service,
-        "generate_reset_otp",
-        lambda: "123456",
-    )
-
-    monkeypatch.setattr(
-        password_reset_service,
         "send_password_reset_email",
         lambda recipient_email, otp: sent_emails.append({
             "email": recipient_email,
@@ -96,7 +90,7 @@ def test_reset_password_success(
         "/api/v1/auth/reset-password",
         json={
             "email": reset_user.email,
-            "otp": "123456",
+            "otp": reset_email_mock[0]["otp"],
             "new_password": "NewPassword123!",
         },
     )
@@ -123,7 +117,7 @@ def test_reset_password_invalid_otp(
         "/api/v1/auth/reset-password",
         json={
             "email": reset_user.email,
-            "otp": "999999",
+            "otp": str((int(reset_email_mock[0]["otp"]) + 1) % (10 ** len(reset_email_mock[0]["otp"]))).zfill(len(reset_email_mock[0]["otp"])),
             "new_password": "NewPassword123!",
         },
     )
