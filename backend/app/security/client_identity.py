@@ -21,6 +21,14 @@ class ClientIdentityResolver:
             for network in (trusted_proxies or [])
         )
 
+        if any(
+            network.prefixlen == 0
+            for network in self.trusted_proxies
+        ):
+            raise ValueError(
+                "Universal proxy trust is prohibited"
+            )
+
     def parse_address(self, value):
         try:
             address = ipaddress.ip_address(

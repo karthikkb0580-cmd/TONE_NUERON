@@ -125,3 +125,99 @@ def test_forwarded_header_not_trusted():
     assert guard.enforce.call_args.kwargs[
         "address"
     ] != "192.0.2.100"
+
+def test_trusted_proxy_identity_integration(monkeypatch):
+    from types import SimpleNamespace
+    from backend.app.security import api_middleware
+
+    monkeypatch.setattr(
+        api_middleware,
+        "get_identity_security_settings",
+        lambda: SimpleNamespace(
+            security_trusted_proxies=["10.10.0.0/24"]
+        ),
+    )
+
+    client, guard = create_client()
+
+    with TestClient(
+        client.app,
+        client=("10.10.0.1", 50000),
+    ) as proxy_client:
+        response = proxy_client.get(
+            "/api/test",
+            headers={
+                "X-Forwarded-For": "192.0.2.10",
+            },
+        )
+
+    assert response.status_code == 200
+
+    assert guard.enforce.call_args.kwargs[
+        "address"
+    ] == "192.0.2.10"
+
+
+def test_untrusted_proxy_identity_integration(monkeypatch):
+    from types import SimpleNamespace
+    from backend.app.security import api_middleware
+
+    monkeypatch.setattr(
+        api_middleware,
+        "get_identity_security_settings",
+        lambda: SimpleNamespace(
+            security_trusted_proxies=[]
+        ),
+    )
+
+    client, guard = create_client()
+
+    with TestClient(
+        client.app,
+        client=("192.0.2.10", 50000),
+    ) as direct_client:
+        response = direct_client.get(
+            "/api/test",
+            headers={
+                "X-Forwarded-For": "198.51.100.99",
+            },
+        )
+
+    assert response.status_code == 200
+
+    assert guard.enforce.call_args.kwargs[
+        "address"
+    ] == "192.0.2.10"
+
+
+def test_duplicate_forwarded_headers_rejected(monkeypatch):
+    from types import SimpleNamespace
+    from backend.app.security import api_middleware
+
+    monkeypatch.setattr(
+        api_middleware,
+        "get_identity_security_settings",
+        lambda: SimpleNamespace(
+            security_trusted_proxies=["10.10.0.0/24"]
+        ),
+    )
+
+    client, guard = create_client()
+
+    with TestClient(
+        client.app,
+        client=("10.10.0.1", 50000),
+    ) as proxy_client:
+        response = proxy_client.get(
+            "/api/test",
+            headers=[
+                ("X-Forwarded-For", "192.0.2.10"),
+                ("X-Forwarded-For", "198.51.100.99"),
+            ],
+        )
+
+    assert response.status_code == 200
+
+    assert guard.enforce.call_args.kwargs[
+        "address"
+    ] == "10.10.0.1"

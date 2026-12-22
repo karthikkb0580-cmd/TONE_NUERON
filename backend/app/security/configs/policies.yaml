@@ -1,142 +1,130 @@
 version: 1
-
 policies:
   general_api:
     capacity: 60
     refill_rate: 1
     cost: 1
-
   authentication:
     capacity: 5
     refill_rate: 0.05
     cost: 1
-
   registration:
     capacity: 3
     refill_rate: 0.01
     cost: 1
-
   ml_inference:
     capacity: 100
     refill_rate: 2
     cost: 5
-
   grammar:
     capacity: 60
     refill_rate: 1
     cost: 2
-
   toxicity:
     capacity: 60
     refill_rate: 1
     cost: 3
-
   sarcasm:
     capacity: 60
     refill_rate: 1
     cost: 5
-
   response_generation:
     capacity: 100
     refill_rate: 1
     cost: 8
-
   auditory:
     capacity: 120
     refill_rate: 4
     cost: 10
-
   visual:
     capacity: 120
     refill_rate: 4
     cost: 12
-
   multimodal:
     capacity: 150
     refill_rate: 3
     cost: 20
-
   coach:
     capacity: 80
     refill_rate: 1
     cost: 5
-
   websocket:
     capacity: 100
     refill_rate: 10
     cost: 1
-
   global_api:
     capacity: 1000
     refill_rate: 100
     cost: 1
-
   global_ml:
     capacity: 500
     refill_rate: 20
     cost: 5
-
   global_generation:
     capacity: 300
     refill_rate: 10
     cost: 8
-
   global_auditory:
     capacity: 300
     refill_rate: 20
     cost: 10
-
   global_visual:
     capacity: 300
     refill_rate: 20
     cost: 12
-
   global_multimodal:
     capacity: 400
     refill_rate: 20
     cost: 20
-
   ip_api:
     capacity: 120
     refill_rate: 2
     cost: 1
-
   ip_authentication:
     capacity: 20
     refill_rate: 0.2
     cost: 1
-
   user_api:
     capacity: 120
     refill_rate: 2
     cost: 1
-
   user_ml:
     capacity: 100
     refill_rate: 2
     cost: 5
-
   user_generation:
     capacity: 80
     refill_rate: 1
     cost: 8
-
   user_coach:
     capacity: 80
     refill_rate: 1
     cost: 5
-
   user_auditory:
     capacity: 120
     refill_rate: 4
     cost: 10
-
   user_visual:
     capacity: 120
     refill_rate: 4
     cost: 12
-
   user_multimodal:
     capacity: 150
     refill_rate: 3
     cost: 20
+  login:
+    capacity: 5
+    refill_rate: 0.08333333333333333
+    cost: 1
+  password_change:
+    capacity: 5
+    refill_rate: 0.08333333333333333
+    cost: 1
+  account_deletion:
+    capacity: 3
+    refill_rate: 0.05
+    cost: 1
+  privacy_export:
+    capacity: 3
+    refill_rate: 0.0008333333333333334
+    cost: 1

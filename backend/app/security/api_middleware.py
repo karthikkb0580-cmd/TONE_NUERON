@@ -1,3 +1,6 @@
+from backend.app.security.client_identity import ClientIdentityResolver
+from backend.app.security.identity_config import get_identity_security_settings
+
 import asyncio
 import logging
 
@@ -24,6 +27,10 @@ class ToneShieldMiddleware(BaseHTTPMiddleware):
 
         self.guard = guard
 
+        self.identity_resolver = ClientIdentityResolver(
+            get_identity_security_settings().security_trusted_proxies
+        )
+
         self.config = (
             config or get_api_security_settings()
         )
@@ -44,10 +51,19 @@ class ToneShieldMiddleware(BaseHTTPMiddleware):
         ):
             return await call_next(request)
 
-        address = (
+        peer = (
             request.client.host
             if request.client
             else "unknown"
+        )
+
+        forwarded = request.headers.getlist(
+            "x-forwarded-for"
+        )
+
+        address = self.identity_resolver.resolve(
+            peer,
+            forwarded[0] if len(forwarded) == 1 else None,
         )
 
         try:

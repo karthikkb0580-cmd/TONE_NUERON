@@ -37,7 +37,7 @@ class AccountSecuritySettings(BaseSettings):
     ] = Field(
         default_factory=lambda: [
             AccountEndpointPolicy(
-                path="/api/v1/analysis",
+                path="/api/v1/communication/analyze",
                 methods=["POST"],
                 policies=["user_ml"],
             ),

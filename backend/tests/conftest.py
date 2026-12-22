@@ -204,3 +204,81 @@ def isolate_tone_shield_buckets():
             clear_buckets()
         finally:
             client.close()
+
+@pytest.fixture
+def concurrent_session_factory(test_engine):
+    return sessionmaker(
+        bind=test_engine,
+        autoflush=False,
+        autocommit=False,
+        expire_on_commit=False,
+    )
+
+
+@pytest.fixture
+def concurrent_client(
+    concurrent_session_factory,
+    monkeypatch,
+    sent_otps,
+):
+    def fake_send_verification_email(
+        recipient_email: str,
+        otp: str,
+    ):
+        sent_otps.append(
+            {
+                "email": recipient_email,
+                "otp": otp,
+            }
+        )
+
+    monkeypatch.setattr(
+        otp_service,
+        "send_verification_email",
+        fake_send_verification_email,
+    )
+
+    def override_get_db():
+        with concurrent_session_factory() as db:
+            yield db
+
+    previous_override = app.dependency_overrides.get(get_db)
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+
+    finally:
+        if previous_override is None:
+            app.dependency_overrides.pop(get_db, None)
+        else:
+            app.dependency_overrides[get_db] = previous_override
+
+
+from backend.app.core.rate_limit import limiter
+
+
+@pytest.fixture(autouse=True)
+def isolate_legacy_rate_limits():
+    test_url = os.environ.get("TONE_TEST_REDIS_URL")
+
+    if not test_url:
+        pytest.fail("Dedicated test Redis is required")
+
+    if settings_redis_url() != test_url:
+        pytest.fail("Unsafe rate limiter Redis configuration")
+
+    limiter.reset()
+
+    try:
+        yield
+    finally:
+        limiter.reset()
+
+
+def settings_redis_url():
+    from backend.app.core.config import settings
+
+    return str(settings.REDIS_URL)
