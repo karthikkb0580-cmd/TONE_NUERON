@@ -1,41 +1,5 @@
 import uuid
 
-import pytest
-from redis import Redis
-
-from backend.app.core.config import settings
-
-
-def clear_test_rate_limits():
-
-    redis_client = Redis.from_url(
-        settings.REDIS_URL,
-        decode_responses=True,
-    )
-
-    try:
-        keys = list(
-            redis_client.scan_iter(
-                match="LIMITS:LIMITER/testclient*"
-            )
-        )
-
-        if keys:
-            redis_client.delete(*keys)
-
-    finally:
-        redis_client.close()
-
-
-@pytest.fixture(autouse=True)
-def reset_rate_limits():
-
-    clear_test_rate_limits()
-
-    yield
-
-    clear_test_rate_limits()
-
 
 def test_registration_rate_limit(client):
 

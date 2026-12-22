@@ -23,7 +23,6 @@ from fastapi.security import (
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
-from backend.app.core.rate_limit import limiter
 
 from backend.app.database.session import get_db
 
@@ -71,7 +70,6 @@ bearer_scheme = HTTPBearer()
     response_model=RegisterResponse,
     status_code=201,
 )
-@limiter.limit("3/minute")
 def register(
     request: Request,
     data: RegisterRequest,
@@ -95,7 +93,6 @@ def register(
     "/login",
     response_model=TokenPairResponse,
 )
-@limiter.limit("5/minute")
 def login(
     request: Request,
     data: LoginRequest,

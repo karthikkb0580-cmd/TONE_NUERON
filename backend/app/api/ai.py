@@ -1,7 +1,6 @@
-﻿from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request
 
 from backend.app.api.auth import get_current_user
-from backend.app.core.rate_limit import limiter
 from backend.app.models.user import User
 
 from backend.app.schemas.ai import AIRequest, AIResponse
@@ -46,10 +45,7 @@ def create_endpoint(feature):
 
     endpoint.__name__ = f"ai_{feature}"
 
-    return limiter.shared_limit(
-        "20/minute",
-        scope="ai_inference",
-    )(endpoint)
+    return endpoint
 
 
 for path, feature in FEATURES.items():

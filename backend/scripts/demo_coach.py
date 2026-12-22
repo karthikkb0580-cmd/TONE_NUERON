@@ -14,7 +14,6 @@ from backend.app.api import analysis
 from backend.app.api.auth import get_current_user
 from backend.app.coach.generation import TEMPLATES
 from backend.app.coach.settings import ROOT
-from backend.app.core.rate_limit import limiter
 from backend.app.database.session import Base, get_db
 from backend.app.main import app
 from backend.app.models.user import User
@@ -66,7 +65,6 @@ def sandbox():
                 {get_db: session, get_current_user: lambda: users[0]},
             ),
             patch.object(analysis, "call_ml_service", offline_prediction),
-            patch.object(limiter, "enabled", False),
             patch.dict(os.environ, COACH_LLM_URL=""),
             TestClient(app) as client,
         ):

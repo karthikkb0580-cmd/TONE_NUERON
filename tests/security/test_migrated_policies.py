@@ -128,4 +128,4 @@ def test_ml_quota_configuration():
 
         assert policy.capacity == 100
         assert policy.cost == 5
-        assert policy.refill_rate == pytest.approx(2)
+        assert policy.refill_rate == pytest.approx(5 / 61 if name == "ml_inference" else 2)

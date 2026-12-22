@@ -14,7 +14,7 @@ policies:
     cost: 1
   ml_inference:
     capacity: 100
-    refill_rate: 2
+    refill_rate: 0.08196721311475409
     cost: 5
   grammar:
     capacity: 60
@@ -118,13 +118,13 @@ policies:
     cost: 1
   password_change:
     capacity: 5
-    refill_rate: 0.08333333333333333
+    refill_rate: 0.01639344262295082
     cost: 1
   account_deletion:
     capacity: 3
-    refill_rate: 0.05
+    refill_rate: 0.01639344262295082
     cost: 1
   privacy_export:
     capacity: 3
-    refill_rate: 0.0008333333333333334
+    refill_rate: 0.00027770063871146905
     cost: 1

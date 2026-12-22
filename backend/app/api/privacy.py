@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 from backend.app.api.auth import get_current_user
 from backend.app.database.session import get_db
-from backend.app.core.rate_limit import limiter
 from backend.app.models.user import User
 
 from backend.app.schemas.privacy import PrivacySummary
@@ -33,7 +32,6 @@ def privacy_summary(
 
 
 @router.get("/export")
-@limiter.limit("3/hour")
 def download_user_data(
     request: Request,
     db: Session = Depends(get_db),

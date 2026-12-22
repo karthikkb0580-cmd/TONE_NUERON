@@ -8,7 +8,6 @@ from backend.app.coach.tracking import receipt
 
 from backend.app.api.auth import get_current_user
 
-from backend.app.core.rate_limit import limiter
 
 from backend.app.models.user import User
 
@@ -36,7 +35,6 @@ router = APIRouter(
     "/analyze",
     response_model=CommunicationResponse,
 )
-@limiter.limit("20/minute")
 async def analyze(
     request: Request,
     response: Response,

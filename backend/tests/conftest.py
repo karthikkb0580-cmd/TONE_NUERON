@@ -255,30 +255,3 @@ def concurrent_client(
             app.dependency_overrides.pop(get_db, None)
         else:
             app.dependency_overrides[get_db] = previous_override
-
-
-from backend.app.core.rate_limit import limiter
-
-
-@pytest.fixture(autouse=True)
-def isolate_legacy_rate_limits():
-    test_url = os.environ.get("TONE_TEST_REDIS_URL")
-
-    if not test_url:
-        pytest.fail("Dedicated test Redis is required")
-
-    if settings_redis_url() != test_url:
-        pytest.fail("Unsafe rate limiter Redis configuration")
-
-    limiter.reset()
-
-    try:
-        yield
-    finally:
-        limiter.reset()
-
-
-def settings_redis_url():
-    from backend.app.core.config import settings
-
-    return str(settings.REDIS_URL)

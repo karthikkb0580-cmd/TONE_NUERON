@@ -6,10 +6,7 @@ from backend.app.api.password_reset import (
     router as password_reset_router,
 )
 from backend.app.api.sessions import router as sessions_router
-from slowapi.errors import RateLimitExceeded
-from slowapi import _rate_limit_exceeded_handler
 
-from backend.app.core.rate_limit import limiter
 
 
 app = FastAPI(
@@ -23,12 +20,8 @@ app.include_router(auth_router)
 app.include_router(otp_router)
 app.include_router(password_reset_router)
 app.include_router(sessions_router)
-app.state.limiter = limiter
 
-app.add_exception_handler(
-    RateLimitExceeded,
-    _rate_limit_exceeded_handler,
-)
+
 
 
 @app.get("/")

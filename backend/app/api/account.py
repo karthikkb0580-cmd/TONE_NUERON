@@ -1,8 +1,7 @@
-﻿from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from backend.app.api.auth import get_current_user
-from backend.app.core.rate_limit import limiter
 from backend.app.database.session import get_db
 from backend.app.models.user import User
 from backend.app.schemas.account import (
@@ -26,7 +25,6 @@ router = APIRouter(
     "/change-password",
     response_model=AccountResponse,
 )
-@limiter.limit("5/minute")
 def change_account_password(
     request: Request,
     data: ChangePasswordRequest,
@@ -47,7 +45,6 @@ def change_account_password(
 
 
 @router.delete("", response_model=AccountResponse)
-@limiter.limit("3/minute")
 def remove_account(
     request: Request,
     data: DeleteAccountRequest,

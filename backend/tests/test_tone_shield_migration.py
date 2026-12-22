@@ -1,11 +1,6 @@
-﻿import pytest
-
-from backend.app.core.rate_limit import limiter
+import pytest
 
 
-@pytest.fixture
-def legacy_limiter_disabled(monkeypatch):
-    monkeypatch.setattr(limiter, "enabled", False)
 
 
 @pytest.mark.parametrize(
@@ -19,7 +14,6 @@ def legacy_limiter_disabled(monkeypatch):
 )
 def test_independent_endpoint_quota(
     client,
-    legacy_limiter_disabled,
     method,
     path,
     capacity,
@@ -45,7 +39,6 @@ def test_independent_endpoint_quota(
 
 def test_login_independent_rate_limit(
     client,
-    legacy_limiter_disabled,
 ):
     responses = []
 
@@ -67,7 +60,6 @@ def test_login_independent_rate_limit(
 
 def test_endpoint_method_isolation(
     client,
-    legacy_limiter_disabled,
 ):
     for _ in range(3):
         response = client.get(
