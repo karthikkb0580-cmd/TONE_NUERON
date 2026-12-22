@@ -25,8 +25,14 @@ class APISecurityGuard:
         if path in self.policies.excluded_paths:
             return False
 
-        return path.startswith(
+        if path.startswith(
             self.policies.protected_prefix
+        ):
+            return True
+
+        return any(
+            self.matches(path, rule.path)
+            for rule in self.policies.endpoints
         )
 
     def normalize_identity(self, address: str) -> str:

@@ -35,7 +35,7 @@ endpoints:
   policies:
   - ml_inference
   - global_ml
-- path: /api/v1/coach
+- path: /coach
   methods:
   - POST
   policies:

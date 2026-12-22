@@ -47,7 +47,7 @@ class AccountSecuritySettings(BaseSettings):
                 policies=["user_ml"],
             ),
             AccountEndpointPolicy(
-                path="/api/v1/coach",
+                path="/coach",
                 methods=["POST"],
                 policies=["user_coach"],
             ),
