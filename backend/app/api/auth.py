@@ -9,8 +9,6 @@ from fastapi import (
     HTTPException,
     Request,
 )
-
-from fastapi import Request
 from starlette.concurrency import run_in_threadpool
 
 from backend.app.security.account_guard import (
@@ -175,12 +173,9 @@ def login(
 
 
 def get_current_session(
-    credentials: HTTPAuthorizationCredentials = Depends(
-        bearer_scheme
-    ),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> RefreshToken:
-
     try:
         payload = jwt.decode(
             credentials.credentials,
@@ -188,34 +183,31 @@ def get_current_session(
             algorithms=[settings.JWT_ALGORITHM],
             options={
                 "require": [
-                "exp",
-                "iat",
-                "sub",
-                "sid",
-                "type",
-            ],
-            "verify_signature": True,
-            "verify_exp": True,
-            "verify_iat": True,
-        },
-    )
-       
+                    "exp",
+                    "iat",
+                    "sub",
+                    "sid",
+                    "type",
+                ],
+                "verify_signature": True,
+                "verify_exp": True,
+                "verify_iat": True,
+            },
+        )
 
-    except (
-        jwt.InvalidTokenError,
-        KeyError,
-        ValueError,
-        TypeError,
-    ):
+        if payload.get("type") != "access":
+            raise ValueError("Invalid token type")
+
+        user_id = UUID(payload["sub"])
+        session_id = UUID(payload["sid"])
+
+    except (jwt.InvalidTokenError, KeyError, ValueError, TypeError):
         raise HTTPException(
             status_code=401,
             detail="Invalid authentication token.",
-        )
+        ) from None
 
-    session = db.get(
-        RefreshToken,
-        session_id,
-    )
+    session = db.get(RefreshToken, session_id)
 
     if (
         session is None
@@ -235,7 +227,6 @@ async def get_current_user(
     session: RefreshToken = Depends(get_current_session),
     db: Session = Depends(get_db),
 ) -> User:
-
     user = await run_in_threadpool(
         db.get,
         User,
@@ -259,4 +250,13 @@ async def get_current_user(
         user.id,
     )
 
+    return user
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
+async def get_me(
+    user: User = Depends(get_current_user),
+) -> User:
     return user
