@@ -1,4 +1,4 @@
-﻿from fastapi import HTTPException
+from fastapi import HTTPException
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
@@ -18,6 +18,9 @@ def create_password_reset_otp(
     db: Session,
     user: User,
 ) -> None:
+    challenge_id = None
+    owner_id = str(user.id)
+
     try:
         locked = lock_user(db, user)
 
@@ -25,8 +28,9 @@ def create_password_reset_otp(
             db.rollback()
             return
 
-        redis_authentication.issue(
-            owner_id=str(locked.id),
+        owner_id = str(locked.id)
+        challenge_id = redis_authentication.issue(
+            owner_id=owner_id,
             purpose=RESET_PURPOSE,
             recipient=locked.email,
             sender=send_password_reset_email,
@@ -35,7 +39,14 @@ def create_password_reset_otp(
         db.commit()
 
     except Exception:
-        db.rollback()
+        try:
+            db.rollback()
+        finally:
+            redis_authentication.safe_revoke(
+                owner_id,
+                RESET_PURPOSE,
+                challenge_id,
+            )
         raise
 
 

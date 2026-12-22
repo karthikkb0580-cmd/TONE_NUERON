@@ -1,4 +1,4 @@
-﻿from fastapi import HTTPException
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,9 @@ def create_email_otp(
     db: Session,
     user: User,
 ) -> None:
+    challenge_id = None
+    owner_id = str(user.id)
+
     try:
         db.flush()
         locked = lock_user(db, user)
@@ -42,8 +45,9 @@ def create_email_otp(
             db.commit()
             return
 
-        redis_authentication.issue(
-            owner_id=str(locked.id),
+        owner_id = str(locked.id)
+        challenge_id = redis_authentication.issue(
+            owner_id=owner_id,
             purpose=OTP_PURPOSE,
             recipient=locked.email,
             sender=send_verification_email,
@@ -52,7 +56,14 @@ def create_email_otp(
         db.commit()
 
     except Exception:
-        db.rollback()
+        try:
+            db.rollback()
+        finally:
+            redis_authentication.safe_revoke(
+                owner_id,
+                OTP_PURPOSE,
+                challenge_id,
+            )
         raise
 
 

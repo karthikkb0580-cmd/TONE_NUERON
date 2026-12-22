@@ -107,3 +107,8 @@ app.include_router(coach_router)
 from backend.app.security.api_setup import configure_tone_shield
 
 configure_tone_shield(app)
+from backend.app.memory.authentication_setup import (
+    configure_authentication_redis,
+)
+
+configure_authentication_redis(app)
