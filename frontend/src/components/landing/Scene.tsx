@@ -1,16 +1,11 @@
-﻿import { lazy, Suspense } from "react"
-import type { ThemeMode } from "../../config/landingTheme"
-import type { LandingScene } from "../../config/landingContent"
-
-const NemuCanvas = lazy(() => import("../nemu/NemuCanvas"))
+﻿import type { LandingScene } from "../../config/landingContent"
 
 interface SceneProps {
-    theme: ThemeMode
     scene: LandingScene
     index: number
 }
 
-export default function Scene({ scene, index, theme }: SceneProps) {
+export default function Scene({ scene, index }: SceneProps) {
     return (
         <section
             id={scene.id}
@@ -43,17 +38,8 @@ export default function Scene({ scene, index, theme }: SceneProps) {
                 <div
                     className="tn-model-anchor"
                     data-model-anchor={scene.id}
-                >
-                    {index === 0 && (
-                        <Suspense fallback={
-                            <div className="tn-nemu-fallback">
-                                Meet NEMU
-                            </div>
-                        }>
-                            <NemuCanvas theme={theme} />
-                        </Suspense>
-                    )}
-                </div>
+                    aria-hidden="true"
+                />
             </div>
 
             <span className="tn-section-number" aria-hidden="true">
@@ -62,4 +48,3 @@ export default function Scene({ scene, index, theme }: SceneProps) {
         </section>
     )
 }
-
