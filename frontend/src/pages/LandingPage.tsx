@@ -48,6 +48,7 @@ export default function LandingPage() {
                         key={scene.id}
                         scene={scene}
                         index={index}
+                        theme={theme}
                     />
                 ))}
             </div>
@@ -78,3 +79,4 @@ export default function LandingPage() {
         </main>
     )
 }
+
