@@ -63,16 +63,74 @@
  </div>
 </section></main><div class="art" id="guide" aria-hidden="true">
 <canvas id="mate"></canvas><img src="nemu.png" alt="" id="still"></div></div>
-<dialog id="auth" aria-labelledby="authTitle"><div class="authbar"><div class="identity"><svg><use href="#wave"/></svg>Tone Neuron</div><button aria-label="Close preview" class="close">×</button></div>
-<h2 id="authTitle"></h2><p class="privacy" id="authNote">Design preview only. No account details are collected.</p>
+<dialog id="auth" aria-labelledby="authTitle"><div class="authbar"><div class="identity"><svg><use href="#wave"/></svg>Tone Neuron</div><button aria-label="Close" class="close">×</button></div>
+<h2 id="authTitle"></h2><p class="privacy" id="authNote">Your private communication workspace.</p>
 <form id="join" hidden>
-<button class="google" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.09-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88z"/><path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15C17.45 2.09 14.96 1 12 1 7.7 1 3.99 3.47 2.18 7.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37z"/></svg>Sign up with Google</button>
-<div class="divider">or</div>
+
+
 <label>Email address<input type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254" aria-describedby="authNote"></label>
+
+
+<div id="otpDetails" hidden>
+<label>Verification code
+<input id="signupOtp" type="text"
+inputmode="numeric"
+autocomplete="one-time-code"
+pattern="[0-9]{6,10}"
+minlength="6"
+maxlength="10"
+placeholder="Enter verification code">
+</label>
+<button id="resendOtp" class="auth-link" type="button">
+Resend OTP
+</button>
+</div>
+
+<div id="registerDetails" hidden>
+<p class="verified-note">Email verified</p>
+<p id="grantCountdown" role="timer"></p>
+
+<label>Full name
+<input id="registerName" type="text"
+autocomplete="name"
+minlength="2"
+maxlength="100"
+placeholder="Enter your full name">
+</label>
+
+<label>Phone number
+<input id="registerPhone" type="tel"
+autocomplete="tel"
+pattern="[+][1-9][0-9]{7,14}"
+maxlength="16"
+placeholder="+919876543210">
+</label>
+
+<label>Password
+<input id="registerPassword" type="password"
+autocomplete="new-password"
+minlength="8"
+maxlength="128"
+placeholder="Create your password">
+</label>
+</div>
+
+<button id="changeEmail" class="auth-link"
+type="button" hidden>
+Change email address
+</button>
+
 <button type="submit" class="btn peach">Continue with email</button>
+
 <p class="join-status" role="status"></p>
 </form>
-<div id="login"><label>Email address<input readonly type="email" value="you@example.com" aria-describedby="authNote"></label>
-<label>Password<input readonly type="password" value="example123" aria-describedby="authNote"></label>
-<button id="finish" class="btn peach">Continue</button></div></dialog>
-<script type="module" src="main.js?v=charcoal2"></script></body></html>
+<form id="login" hidden><label>Email address<input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+<label>Password<input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="128"></label>
+
+<div class="forgot-password-row"><a href="/forgot-password">Forgot password?</a></div>
+<button id="finish" type="submit" class="btn peach">Continue</button>
+<p id="loginStatus" class="join-status" role="status"></p>
+
+</form></dialog>
+
+<script type="module" src="main.js?v=auth06"></script></body></html>

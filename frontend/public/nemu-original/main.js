@@ -1,3 +1,13 @@
+
+import {
+ login,
+ startSignup,
+ resendSignup,
+ verifySignup,
+ completeSignup,
+ authError
+} from './auth-runtime/auth.js'
+
 import {createMate} from './robot.mjs?v=charcoal2'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const art=$('#guide'),dot=$('#dot'),ring=$('#ring'),auth=$('#auth'),canvas=$('#mate')
@@ -228,36 +238,358 @@ new ResizeObserver(measure).observe($('main'))
 document.fonts.ready.then(measure);measure()
 
 
-const join=$('#join'),status=$('.join-status')
 
-for(const key of ['signin','signup'])$('#'+key).onclick=e=>{
- reset()
- join.hidden=key!=='signup'
- $('#login').hidden=key==='signup'
- $('#authTitle').textContent=e.currentTarget.textContent
- $('#finish').textContent='Close preview'
- auth.showModal()
+
+const join = $('#join')
+const loginForm = $('#login')
+const status = join.querySelector('.join-status')
+const loginStatus = $('#loginStatus')
+const emailInput = join.querySelector('input[type="email"]')
+const otpDetails = $('#otpDetails')
+const profileDetails = $('#registerDetails')
+const otpInput = $('#signupOtp')
+const fullName = $('#registerName')
+const phone = $('#registerPhone')
+const password = $('#registerPassword')
+const resendButton = $('#resendOtp')
+const changeEmail = $('#changeEmail')
+const countdown = $('#grantCountdown')
+const joinButton = join.querySelector('button[type="submit"]')
+const loginButton = $('#finish')
+
+
+
+let busy = false
+let authStage = 'email'
+let signupEmail = ''
+let grant = ''
+let grantExpiry = 0
+let timer = null
+
+function stopTimer() {
+ if (timer !== null) {
+  clearInterval(timer)
+  timer = null
+ }
 }
 
-$('.google').onclick=()=>{
- status.textContent='Google sign-up is unavailable in this preview. No account was created.'
+function setBusy(value) {
+ busy = value
+ joinButton.disabled = value
+ loginButton.disabled = value
+ resendButton.disabled = value
+ changeEmail.disabled = value
+
+ auth.setAttribute('aria-busy', String(value))
 }
 
-join.onsubmit=e=>{
- e.preventDefault()
- status.textContent='Preview complete. No email was sent or saved.'
+function setStage(value) {
+ authStage = value
+
+ otpDetails.hidden = value !== 'otp'
+ profileDetails.hidden = value !== 'profile'
+
+
+ changeEmail.hidden = value === 'email'
+
+ emailInput.readOnly = value !== 'email'
+
+ otpInput.required = value === 'otp'
+ fullName.required = value === 'profile'
+ phone.required = value === 'profile'
+ password.required = value === 'profile'
+
+ otpInput.disabled = value !== 'otp'
+ fullName.disabled = value !== 'profile'
+ phone.disabled = value !== 'profile'
+ password.disabled = value !== 'profile'
+
+ const titles = {
+  email: 'Sign up',
+  otp: 'Verify your email',
+  profile: 'Complete your profile'
+ }
+
+ const labels = {
+  email: 'Continue with email',
+  otp: 'Verify email',
+  profile: 'Complete registration'
+ }
+
+ const notes = {
+  email: 'Your private communication workspace.',
+  otp: 'Enter the verification code sent to your email.',
+  profile: 'Complete your details to open your workspace.'
+ }
+
+ $('#authTitle').textContent = titles[value]
+ $('#authNote').textContent = notes[value]
+ joinButton.textContent = labels[value]
+}
+
+function clearForms() {
+ stopTimer()
+
  join.reset()
+ loginForm.reset()
+
+ signupEmail = ''
+ grant = ''
+ grantExpiry = 0
+
+ status.textContent = ''
+ loginStatus.textContent = ''
+ countdown.textContent = ''
+
+ setBusy(false)
+ setStage('email')
+
+ loginButton.textContent = 'Continue'
 }
 
-auth.onclose=()=>{
- join.reset()
- status.textContent=''
+function restartSignup(message) {
+ stopTimer()
+
+ grant = ''
+ grantExpiry = 0
+ signupEmail = ''
+
+ otpInput.value = ''
+ password.value = ''
+ countdown.textContent = ''
+
+ setStage('email')
+
+ status.textContent = message
+ emailInput.focus()
+}
+
+function updateCountdown() {
+ const remaining = Math.max(
+  0,
+  Math.ceil((grantExpiry - Date.now()) / 1000)
+ )
+
+ if (remaining === 0) {
+  countdown.textContent = 'Verification expired.'
+
+  if (!busy) {
+   restartSignup(
+    'Verification expired. Please request a new code.'
+   )
+  }
+
+  return
+ }
+
+ const minutes = Math.floor(remaining / 60)
+ const seconds = String(remaining % 60).padStart(2, '0')
+
+ countdown.textContent =
+  'Complete registration within ' + minutes + ':' + seconds
+}
+
+for (const key of ['signin', 'signup']) {
+ $('#' + key).onclick = () => {
+  if (busy) return
+
+  reset()
+  clearForms()
+
+  join.hidden = key !== 'signup'
+  loginForm.hidden = key !== 'signin'
+
+  if (key === 'signin') {
+   $('#authTitle').textContent = 'Sign in'
+  }
+
+  auth.showModal()
+
+  if (key === 'signin') {
+   $('#loginEmail').focus()
+  } else {
+   emailInput.focus()
+  }
+ }
+}
+
+
+
+changeEmail.onclick = () => {
+ if (busy) return
+ restartSignup('')
+}
+
+resendButton.onclick = async () => {
+ if (busy || authStage !== 'otp') return
+
+ setBusy(true)
+ status.textContent = ''
+
+ try {
+  await resendSignup(signupEmail)
+
+  otpInput.value = ''
+  status.textContent = 'A new verification code has been sent.'
+  otpInput.focus()
+ } catch (error) {
+  status.textContent = authError(error)
+ } finally {
+  setBusy(false)
+ }
+}
+
+join.onsubmit = async event => {
+ event.preventDefault()
+
+ if (busy) return
+
+ setBusy(true)
+ status.textContent = ''
+
+ try {
+  if (authStage === 'email') {
+   const email = emailInput.value.trim()
+
+   joinButton.textContent = 'Sending OTP...'
+
+   await startSignup(email)
+
+   signupEmail = email
+   emailInput.value = email
+
+   setStage('otp')
+   otpInput.focus()
+
+  } else if (authStage === 'otp') {
+   joinButton.textContent = 'Verifying...'
+
+   const result = await verifySignup(
+    signupEmail,
+    otpInput.value.trim()
+   )
+
+   grant = result.registration_token
+   grantExpiry = Date.now() + result.expires_in * 1000
+
+   otpInput.value = ''
+
+   setStage('profile')
+
+   stopTimer()
+   updateCountdown()
+   timer = setInterval(updateCountdown, 1000)
+
+   fullName.focus()
+
+  } else if (authStage === 'profile') {
+   if (!grant || Date.now() >= grantExpiry) {
+    restartSignup(
+     'Verification expired. Please verify your email again.'
+    )
+    return
+   }
+
+   joinButton.textContent = 'Creating account...'
+
+   await completeSignup({
+    email: signupEmail,
+    registration_token: grant,
+    full_name: fullName.value.trim(),
+    phone_number: phone.value.trim(),
+    password: password.value
+   })
+
+   clearForms()
+
+   window.location.replace('/dashboard')
+  }
+
+ } catch (error) {
+  if (
+   authStage === 'profile' &&
+   error?.response?.status === 400
+  ) {
+   restartSignup(authError(error))
+  } else {
+   status.textContent = authError(error)
+  }
+
+ } finally {
+  setBusy(false)
+  setStage(authStage)
+ }
+}
+
+loginForm.onsubmit = async event => {
+ event.preventDefault()
+
+ if (busy) return
+
+ setBusy(true)
+ loginButton.textContent = 'Signing in...'
+ loginStatus.textContent = ''
+
+ try {
+  await login(
+   $('#loginEmail').value.trim(),
+   $('#loginPassword').value
+  )
+
+  clearForms()
+
+  window.location.replace('/dashboard')
+
+ } catch (error) {
+  loginStatus.textContent = authError(error)
+
+ } finally {
+  setBusy(false)
+  loginButton.textContent = 'Continue'
+ }
+}
+
+auth.oncancel = event => {
+ if (busy) event.preventDefault()
+}
+
+auth.onclose = () => {
+ clearForms()
  measure()
  queue()
 }
 
-$('.close').onclick=$('#finish').onclick=()=>auth.close()
-
-auth.onclick=e=>{
- if(e.target===auth&&!auth.matches(':hover'))auth.close()
+$('.close').onclick = () => {
+ if (!busy) auth.close()
 }
+
+auth.onclick = event => {
+ if (
+  !busy &&
+  event.target === auth &&
+  !auth.matches(':hover')
+ ) {
+  auth.close()
+ }
+}
+
+const requestedAuth =
+ new URLSearchParams(window.location.search).get('auth')
+
+if (
+ requestedAuth === 'signin' ||
+ requestedAuth === 'signup'
+) {
+ const cleanUrl = new URL(window.location.href)
+
+ cleanUrl.searchParams.delete('auth')
+
+ history.replaceState(
+  null,
+  '',
+  cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+ )
+
+ $('#' + requestedAuth).click()
+}
+

@@ -1,7 +1,8 @@
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
 import LandingPage from "./pages/LandingPage";
-import AuthPage from "./pages/auth/AuthPage";
+import AuthRedirect from "./pages/auth/AuthRedirect";
 import VerifyEmailPage from "./pages/auth/VerifyEmailPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
@@ -28,10 +29,19 @@ export default function App() {
 
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<AuthPage />} />
-        <Route path="/register" element={<AuthPage />} />
+        <Route path="/login" element={<AuthRedirect mode="signin" />} />
+        <Route path="/register" element={<AuthRedirect mode="signup" />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
-        <Route path="/dashboard" element={<DashboardPlaceholder />} />
+        
+<Route
+ path="/dashboard"
+ element={
+  <ProtectedRoute>
+   <DashboardPlaceholder />
+  </ProtectedRoute>
+ }
+/>
+
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Routes>

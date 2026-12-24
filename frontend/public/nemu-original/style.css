@@ -157,3 +157,112 @@ body{background:var(--page) fixed}
 .hud .writing{stroke:#5d7287;stroke-width:3.5}
 [data-theme=dark] .hud .sound:not(.peak){stroke:#f4ece0}
 [data-theme=dark] .hud .envelope{stroke:#fff3e6}
+
+#auth [hidden] {
+ display: none !important;
+}
+
+#auth {
+ max-height: 90dvh;
+ overflow-y: auto;
+}
+
+#auth .auth-link {
+ background: transparent;
+ border: 0;
+ color: inherit;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+ cursor: pointer;
+ font: inherit;
+ font-size: 13px;
+ padding: 8px 0;
+}
+
+#auth .auth-link:disabled {
+ opacity: .45;
+ cursor: wait;
+}
+
+#auth #signupOtp {
+ text-align: center;
+ font-size: 22px;
+ letter-spacing: .25em;
+ font-variant-numeric: tabular-nums;
+}
+
+#auth .verified-note {
+ color: #25865c;
+ font-size: 13px;
+ font-weight: 600;
+ margin: 8px 0;
+}
+
+[data-theme="dark"] #auth .verified-note {
+ color: #9be1b7;
+}
+
+#auth #grantCountdown {
+ font-size: 12px;
+ opacity: .75;
+ font-variant-numeric: tabular-nums;
+ margin: 8px 0 16px;
+}
+
+#auth .join-status:empty {
+ display: none;
+}
+
+#auth .join-status:not(:empty) {
+ padding: 12px 14px;
+ margin: 12px 0;
+ border-radius: 10px;
+ background: rgba(128,128,128,.09);
+ border: 1px solid rgba(128,128,128,.22);
+ font-size: 13px;
+ line-height: 1.5;
+}
+
+#auth #loginStatus:not(:empty) {
+ color: #a52e35;
+ background: rgba(190,65,65,.08);
+ border-color: rgba(190,65,65,.25);
+}
+
+[data-theme="dark"] #auth #loginStatus:not(:empty) {
+ color: #ffaaaa;
+ background: rgba(255,125,125,.09);
+ border-color: rgba(255,125,125,.25);
+}
+
+#auth button:disabled {
+ opacity: .6;
+ cursor: wait;
+}
+
+
+#auth .forgot-password-row {
+ display: flex;
+ justify-content: flex-end;
+ margin: 4px 0 18px;
+}
+
+#auth .forgot-password-row a {
+ color: inherit;
+ font-size: 13px;
+ font-weight: 500;
+ text-decoration: none;
+ opacity: .8;
+ transition: opacity .2s ease;
+}
+
+#auth .forgot-password-row a:hover {
+ opacity: 1;
+ text-decoration: underline;
+ text-underline-offset: 4px;
+}
+
+[data-theme="dark"] #auth .forgot-password-row a {
+ color: #ffae83;
+}
+
