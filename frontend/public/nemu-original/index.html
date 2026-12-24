@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tone Neuron | Meet NEMU • AI communication coaching for global teams</title><script>try{if(localStorage.getItem('tone-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script><link rel="stylesheet"  href="style.css?v=charcoal2"><link rel="icon" href="nemu.png"></head>
+<body><div id="dot"></div><div id="ring"></div>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+
+<symbol id="wave" viewBox="0 0 32 32"><path d="M3 13v6m6-11v16m7-22v28m7-22v16m6-11v6"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="4"/><path d="m16 10 6-4v12l-6-4Z"/></symbol><symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/></symbol><symbol id="chat" viewBox="0 0 24 24"><path d="M7 3h10q5 0 5 5v6q0 5-5 5h-7l-6 3v-4q-2-1-2-4V8q0-5 5-5Z"/><path d="M7 9h10M7 13h6"/></symbol>
+</defs></svg>
+<button id="theme" type="button" aria-label="Switch to dark theme">
+<svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+</button>
+<div id="home">
+<main><section class="cover">
+<div class="wrap front">
+<div class="intro"><div class="identity"><svg><use href="#wave"/></svg>Tone Neuron</div>
+<h1>Praise or<br><span>sarcasm?<svg viewBox="0 0 400 25" preserveAspectRatio="none"><path d="M6 19Q160 -2 394 10 Q199 9 75 22"/></svg></span></h1>
+<p>“Great timing” can mean either. NEMU gives founders and global teams private AI feedback on how their words might land in calls and emails.</p>
+<div class="actions"><button class="btn peach" id="signup">Sign up</button><button class="btn outline" id="signin">Sign in</button></div></div>
+<div class="dock" role="img" aria-label="NEMU, a cream and blue robot with a small monitor for a head"></div></div>
+</section>
+<section class="chapter meetings">
+ <div class="wrap layout">
+  <div class="dock"></div>
+  <div class="storycopy">
+   <div class="eyebrow"><svg><use href="#video"/></svg>Video calls</div>
+   <h2>Same words.<br> Different cues.</h2>
+   <p>With your permission, NEMU considers your words, voice and expression together. A quiet, private note flags when a joke might sound like criticism.</p>
+   <div class="example">
+    <div class="micro">A client joins late</div>
+    <blockquote>“Great timing.”</blockquote>
+    <div class="suggest"><span class="head"></span><div>That might sound sarcastic. If you’re glad they made it, try “You’re just in time for the demo.”</div></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="chapter email">
+ <div class="wrap layout">
+  <div class="storycopy">
+   <div class="eyebrow"><svg><use href="#mail"/></svg>Sales follow-ups</div>
+   <h2>Make the ask.<br> Lose the edge.</h2>
+   <p>Before you send a follow-up, NEMU highlights wording that could feel impatient and suggests a way to keep the deadline clear.</p>
+   <div class="example">
+    <div class="micro">Email draft</div>
+    <blockquote>“<mark>We’re still waiting</mark> for you to approve the pilot.”</blockquote>
+    <div class="suggest"><span class="head"></span><div>“Could you confirm the pilot by Friday so we can hold your launch date?”</div></div>
+   </div>
+  </div>
+  <div class="dock"></div>
+ </div>
+</section>
+<section class="chapter coach">
+ <div class="wrap layout">
+  <div class="dock"></div>
+  <div class="storycopy">
+   <div class="eyebrow"><svg><use href="#chat"/></svg>Personal coaching</div>
+   <h2>Practice your<br> <span class="accent">next pitch.<svg viewBox="0 0 400 25" preserveAspectRatio="none" aria-hidden="true"><path d="M6 19Q160 -2 394 10 Q199 9 75 22"/></svg></span></h2>
+   <p>Rehearse your investor pitch. NEMU shows your score on its display and suggests one change for your next attempt.</p>
+   <div class="example coaching-tip">
+    <div class="micro">Sample pitch feedback</div>
+    <div class="suggest"><span class="head"></span><div>Pause after your revenue figure. Give investors a moment to take it in before you explain the forecast.</div></div>
+   </div>
+  </div>
+ </div>
+</section></main><div class="art" id="guide" aria-hidden="true">
+<canvas id="mate"></canvas><img src="nemu.png" alt="" id="still"></div></div>
+<dialog id="auth" aria-labelledby="authTitle"><div class="authbar"><div class="identity"><svg><use href="#wave"/></svg>Tone Neuron</div><button aria-label="Close preview" class="close">×</button></div>
+<h2 id="authTitle"></h2><p class="privacy" id="authNote">Design preview only. No account details are collected.</p>
+<form id="join" hidden>
+<button class="google" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:none"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.09-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88z"/><path fill="#EA4335" d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15C17.45 2.09 14.96 1 12 1 7.7 1 3.99 3.47 2.18 7.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37z"/></svg>Sign up with Google</button>
+<div class="divider">or</div>
+<label>Email address<input type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254" aria-describedby="authNote"></label>
+<button type="submit" class="btn peach">Continue with email</button>
+<p class="join-status" role="status"></p>
+</form>
+<div id="login"><label>Email address<input readonly type="email" value="you@example.com" aria-describedby="authNote"></label>
+<label>Password<input readonly type="password" value="example123" aria-describedby="authNote"></label>
+<button id="finish" class="btn peach">Continue</button></div></dialog>
+<script type="module" src="main.js?v=charcoal2"></script></body></html>
