@@ -1,4 +1,4 @@
-﻿from uuid import UUID
+from uuid import UUID
 
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -26,5 +26,11 @@ class UserProfile(Base):
 
     avatar_url: Mapped[str | None] = mapped_column(
         String(2048),
+        nullable=True,
+    )
+
+
+    phone_number: Mapped[str | None] = mapped_column(
+        String(16),
         nullable=True,
     )

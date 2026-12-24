@@ -9,6 +9,13 @@ from backend.app.services.otp_service import create_email_otp
 
 password_hasher = PasswordHash.recommended()
 
+import secrets
+
+dummy_password_hash = password_hasher.hash(
+    secrets.token_urlsafe(32)
+)
+
+
 
 def hash_password(password: str) -> str:
     return password_hasher.hash(password)
@@ -94,6 +101,8 @@ def authenticate_user(
     )
 
     if user is None:
+        verify_password(password, dummy_password_hash)
+
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password.",

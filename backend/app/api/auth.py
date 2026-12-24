@@ -257,3 +257,10 @@ async def get_me(
     user: User = Depends(get_current_user),
 ) -> User:
     return user
+
+
+from backend.app.api.registration import (
+    router as registration_router,
+)
+
+router.include_router(registration_router)

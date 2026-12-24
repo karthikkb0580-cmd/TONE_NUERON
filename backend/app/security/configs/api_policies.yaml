@@ -68,3 +68,27 @@ endpoints:
   policies:
   - ml_inference
   - global_ml
+- path: /api/v1/auth/signup/start
+  methods:
+  - POST
+  policies:
+  - registration
+  - ip_authentication
+- path: /api/v1/auth/signup/resend
+  methods:
+  - POST
+  policies:
+  - registration
+  - ip_authentication
+- path: /api/v1/auth/signup/verify
+  methods:
+  - POST
+  policies:
+  - authentication
+  - ip_authentication
+- path: /api/v1/auth/signup/complete
+  methods:
+  - POST
+  policies:
+  - authentication
+  - ip_authentication

@@ -1,4 +1,4 @@
-﻿from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ProfileUpdate(BaseModel):
@@ -13,3 +13,5 @@ class ProfileResponse(BaseModel):
     display_name: str | None = None
     bio: str | None = None
     avatar_url: str | None = None
+
+    phone_number: str | None = None
