@@ -1,0 +1,2144 @@
+﻿{
+    "AIRequest":  {
+                      "properties":  {
+                                         "text":  {
+                                                      "type":  "string",
+                                                      "maxLength":  20000,
+                                                      "minLength":  1,
+                                                      "title":  "Text"
+                                                  },
+                                         "language":  {
+                                                          "anyOf":  [
+                                                                        {
+                                                                            "type":  "string",
+                                                                            "maxLength":  20,
+                                                                            "minLength":  2
+                                                                        },
+                                                                        {
+                                                                            "type":  "null"
+                                                                        }
+                                                                    ],
+                                                          "title":  "Language"
+                                                      },
+                                         "target_language":  {
+                                                                 "anyOf":  [
+                                                                               {
+                                                                                   "type":  "string",
+                                                                                   "maxLength":  20,
+                                                                                   "minLength":  2
+                                                                               },
+                                                                               {
+                                                                                   "type":  "null"
+                                                                               }
+                                                                           ],
+                                                                 "title":  "Target Language"
+                                                             },
+                                         "target_tone":  {
+                                                             "anyOf":  [
+                                                                           {
+                                                                               "type":  "string",
+                                                                               "enum":  [
+                                                                                            "professional",
+                                                                                            "friendly",
+                                                                                            "casual",
+                                                                                            "formal",
+                                                                                            "empathetic",
+                                                                                            "concise",
+                                                                                            "confident",
+                                                                                            "polite"
+                                                                                        ]
+                                                                           },
+                                                                           {
+                                                                               "type":  "null"
+                                                                           }
+                                                                       ],
+                                                             "title":  "Target Tone"
+                                                         },
+                                         "context":  {
+                                                         "anyOf":  [
+                                                                       {
+                                                                           "type":  "string",
+                                                                           "maxLength":  5000
+                                                                       },
+                                                                       {
+                                                                           "type":  "null"
+                                                                       }
+                                                                   ],
+                                                         "title":  "Context"
+                                                     }
+                                     },
+                      "additionalProperties":  false,
+                      "type":  "object",
+                      "required":  [
+                                       "text"
+                                   ],
+                      "title":  "AIRequest"
+                  },
+    "AIResponse":  {
+                       "properties":  {
+                                          "feature":  {
+                                                          "type":  "string",
+                                                          "enum":  [
+                                                                       "analyze",
+                                                                       "tone",
+                                                                       "sentiment",
+                                                                       "emotion",
+                                                                       "rewrite",
+                                                                       "grammar",
+                                                                       "translate",
+                                                                       "suggest_reply",
+                                                                       "summarize",
+                                                                       "expand",
+                                                                       "coach",
+                                                                       "toxicity"
+                                                                   ],
+                                                          "title":  "Feature"
+                                                      },
+                                          "output":  {
+                                                         "anyOf":  [
+                                                                       {
+                                                                           "type":  "string",
+                                                                           "maxLength":  40000
+                                                                       },
+                                                                       {
+                                                                           "type":  "null"
+                                                                       }
+                                                                   ],
+                                                         "title":  "Output"
+                                                     },
+                                          "detected_language":  {
+                                                                    "anyOf":  [
+                                                                                  {
+                                                                                      "type":  "string",
+                                                                                      "maxLength":  20
+                                                                                  },
+                                                                                  {
+                                                                                      "type":  "null"
+                                                                                  }
+                                                                              ],
+                                                                    "title":  "Detected Language"
+                                                                },
+                                          "detected_tone":  {
+                                                                "anyOf":  [
+                                                                              {
+                                                                                  "type":  "string",
+                                                                                  "maxLength":  50
+                                                                              },
+                                                                              {
+                                                                                  "type":  "null"
+                                                                              }
+                                                                          ],
+                                                                "title":  "Detected Tone"
+                                                            },
+                                          "sentiment":  {
+                                                            "anyOf":  [
+                                                                          {
+                                                                              "type":  "string",
+                                                                              "maxLength":  50
+                                                                          },
+                                                                          {
+                                                                              "type":  "null"
+                                                                          }
+                                                                      ],
+                                                            "title":  "Sentiment"
+                                                        },
+                                          "emotion":  {
+                                                          "anyOf":  [
+                                                                        {
+                                                                            "type":  "string",
+                                                                            "maxLength":  50
+                                                                        },
+                                                                        {
+                                                                            "type":  "null"
+                                                                        }
+                                                                    ],
+                                                          "title":  "Emotion"
+                                                      },
+                                          "confidence":  {
+                                                             "anyOf":  [
+                                                                           {
+                                                                               "type":  "number",
+                                                                               "maximum":  1.0,
+                                                                               "minimum":  0.0
+                                                                           },
+                                                                           {
+                                                                               "type":  "null"
+                                                                           }
+                                                                       ],
+                                                             "title":  "Confidence"
+                                                         },
+                                          "toxicity_score":  {
+                                                                 "anyOf":  [
+                                                                               {
+                                                                                   "type":  "number",
+                                                                                   "maximum":  1.0,
+                                                                                   "minimum":  0.0
+                                                                               },
+                                                                               {
+                                                                                   "type":  "null"
+                                                                               }
+                                                                           ],
+                                                                 "title":  "Toxicity Score"
+                                                             },
+                                          "suggestions":  {
+                                                              "items":  {
+                                                                            "type":  "string"
+                                                                        },
+                                                              "type":  "array",
+                                                              "maxItems":  20,
+                                                              "title":  "Suggestions"
+                                                          },
+                                          "model_name":  {
+                                                             "type":  "string",
+                                                             "maxLength":  100,
+                                                             "minLength":  1,
+                                                             "title":  "Model Name"
+                                                         },
+                                          "processing_time_ms":  {
+                                                                     "type":  "integer",
+                                                                     "minimum":  0.0,
+                                                                     "title":  "Processing Time Ms",
+                                                                     "default":  0
+                                                                 }
+                                      },
+                       "additionalProperties":  false,
+                       "type":  "object",
+                       "required":  [
+                                        "feature",
+                                        "model_name"
+                                    ],
+                       "title":  "AIResponse"
+                   },
+    "AccountResponse":  {
+                            "properties":  {
+                                               "message":  {
+                                                               "type":  "string",
+                                                               "title":  "Message"
+                                                           }
+                                           },
+                            "type":  "object",
+                            "required":  [
+                                             "message"
+                                         ],
+                            "title":  "AccountResponse"
+                        },
+    "AnalyticsItem":  {
+                          "properties":  {
+                                             "name":  {
+                                                          "type":  "string",
+                                                          "title":  "Name"
+                                                      },
+                                             "count":  {
+                                                           "type":  "integer",
+                                                           "title":  "Count"
+                                                       }
+                                         },
+                          "type":  "object",
+                          "required":  [
+                                           "name",
+                                           "count"
+                                       ],
+                          "title":  "AnalyticsItem"
+                      },
+    "AnalyticsSummary":  {
+                             "properties":  {
+                                                "period_days":  {
+                                                                    "type":  "integer",
+                                                                    "title":  "Period Days"
+                                                                },
+                                                "total_requests":  {
+                                                                       "type":  "integer",
+                                                                       "title":  "Total Requests"
+                                                                   },
+                                                "successful_requests":  {
+                                                                            "type":  "integer",
+                                                                            "title":  "Successful Requests"
+                                                                        },
+                                                "failed_requests":  {
+                                                                        "type":  "integer",
+                                                                        "title":  "Failed Requests"
+                                                                    },
+                                                "success_rate":  {
+                                                                     "type":  "number",
+                                                                     "title":  "Success Rate"
+                                                                 },
+                                                "average_processing_time_ms":  {
+                                                                                   "type":  "number",
+                                                                                   "title":  "Average Processing Time Ms"
+                                                                               },
+                                                "features":  {
+                                                                 "items":  {
+                                                                               "$ref":  "#/components/schemas/AnalyticsItem"
+                                                                           },
+                                                                 "type":  "array",
+                                                                 "title":  "Features"
+                                                             },
+                                                "languages":  {
+                                                                  "items":  {
+                                                                                "$ref":  "#/components/schemas/AnalyticsItem"
+                                                                            },
+                                                                  "type":  "array",
+                                                                  "title":  "Languages"
+                                                              },
+                                                "tones":  {
+                                                              "items":  {
+                                                                            "$ref":  "#/components/schemas/AnalyticsItem"
+                                                                        },
+                                                              "type":  "array",
+                                                              "title":  "Tones"
+                                                          },
+                                                "daily_usage":  {
+                                                                    "items":  {
+                                                                                  "$ref":  "#/components/schemas/DailyUsage"
+                                                                              },
+                                                                    "type":  "array",
+                                                                    "title":  "Daily Usage"
+                                                                }
+                                            },
+                             "type":  "object",
+                             "required":  [
+                                              "period_days",
+                                              "total_requests",
+                                              "successful_requests",
+                                              "failed_requests",
+                                              "success_rate",
+                                              "average_processing_time_ms",
+                                              "features",
+                                              "languages",
+                                              "tones",
+                                              "daily_usage"
+                                          ],
+                             "title":  "AnalyticsSummary"
+                         },
+    "ChangePasswordRequest":  {
+                                  "properties":  {
+                                                     "current_password":  {
+                                                                              "type":  "string",
+                                                                              "maxLength":  128,
+                                                                              "minLength":  1,
+                                                                              "title":  "Current Password"
+                                                                          },
+                                                     "new_password":  {
+                                                                          "type":  "string",
+                                                                          "maxLength":  128,
+                                                                          "minLength":  8,
+                                                                          "title":  "New Password"
+                                                                      }
+                                                 },
+                                  "type":  "object",
+                                  "required":  [
+                                                   "current_password",
+                                                   "new_password"
+                                               ],
+                                  "title":  "ChangePasswordRequest"
+                              },
+    "CommunicationContext":  {
+                                 "properties":  {
+                                                    "relationship":  {
+                                                                         "type":  "string",
+                                                                         "enum":  [
+                                                                                      "colleague",
+                                                                                      "manager",
+                                                                                      "client",
+                                                                                      "friend",
+                                                                                      "unknown"
+                                                                                  ],
+                                                                         "title":  "Relationship",
+                                                                         "default":  "unknown"
+                                                                     },
+                                                    "formality":  {
+                                                                      "type":  "string",
+                                                                      "enum":  [
+                                                                                   "casual",
+                                                                                   "professional",
+                                                                                   "formal",
+                                                                                   "unknown"
+                                                                               ],
+                                                                      "title":  "Formality",
+                                                                      "default":  "unknown"
+                                                                  },
+                                                    "urgency":  {
+                                                                    "type":  "string",
+                                                                    "enum":  [
+                                                                                 "low",
+                                                                                 "normal",
+                                                                                 "high"
+                                                                             ],
+                                                                    "title":  "Urgency",
+                                                                    "default":  "normal"
+                                                                }
+                                                },
+                                 "additionalProperties":  false,
+                                 "type":  "object",
+                                 "title":  "CommunicationContext"
+                             },
+    "CommunicationRequest":  {
+                                 "properties":  {
+                                                    "channel":  {
+                                                                    "type":  "string",
+                                                                    "enum":  [
+                                                                                 "email",
+                                                                                 "chat",
+                                                                                 "meeting",
+                                                                                 "playground"
+                                                                             ],
+                                                                    "title":  "Channel",
+                                                                    "default":  "playground"
+                                                                },
+                                                    "text":  {
+                                                                 "type":  "string",
+                                                                 "maxLength":  2000,
+                                                                 "minLength":  1,
+                                                                 "title":  "Text"
+                                                             },
+                                                    "language":  {
+                                                                     "type":  "string",
+                                                                     "const":  "en",
+                                                                     "title":  "Language",
+                                                                     "default":  "en"
+                                                                 },
+                                                    "context":  {
+                                                                    "$ref":  "#/components/schemas/CommunicationContext"
+                                                                },
+                                                    "consent":  {
+                                                                    "type":  "boolean",
+                                                                    "const":  true,
+                                                                    "title":  "Consent"
+                                                                },
+                                                    "simulate_gate":  {
+                                                                          "type":  "boolean",
+                                                                          "title":  "Simulate Gate",
+                                                                          "default":  false
+                                                                      }
+                                                },
+                                 "additionalProperties":  false,
+                                 "type":  "object",
+                                 "required":  [
+                                                  "text",
+                                                  "consent"
+                                              ],
+                                 "title":  "CommunicationRequest"
+                             },
+    "CommunicationResponse":  {
+                                  "properties":  {
+                                                     "event_id":  {
+                                                                      "type":  "string",
+                                                                      "format":  "uuid",
+                                                                      "title":  "Event Id"
+                                                                  },
+                                                     "status":  {
+                                                                    "type":  "string",
+                                                                    "enum":  [
+                                                                                 "completed",
+                                                                                 "unavailable"
+                                                                             ],
+                                                                    "title":  "Status"
+                                                                },
+                                                     "channel":  {
+                                                                     "type":  "string",
+                                                                     "enum":  [
+                                                                                  "email",
+                                                                                  "chat",
+                                                                                  "meeting",
+                                                                                  "playground"
+                                                                              ],
+                                                                     "title":  "Channel"
+                                                                 },
+                                                     "risk":  {
+                                                                  "$ref":  "#/components/schemas/RiskAssessment"
+                                                              },
+                                                     "action":  {
+                                                                    "type":  "string",
+                                                                    "enum":  [
+                                                                                 "allow",
+                                                                                 "suggest",
+                                                                                 "hold",
+                                                                                 "unavailable"
+                                                                             ],
+                                                                    "title":  "Action"
+                                                                },
+                                                     "explanation":  {
+                                                                         "type":  "string",
+                                                                         "title":  "Explanation"
+                                                                     },
+                                                     "suggestions":  {
+                                                                         "items":  {
+                                                                                       "type":  "string"
+                                                                                   },
+                                                                         "type":  "array",
+                                                                         "title":  "Suggestions"
+                                                                     },
+                                                     "privacy_entities":  {
+                                                                              "additionalProperties":  {
+                                                                                                           "type":  "integer"
+                                                                                                       },
+                                                                              "type":  "object",
+                                                                              "title":  "Privacy Entities"
+                                                                          },
+                                                     "model_name":  {
+                                                                        "anyOf":  [
+                                                                                      {
+                                                                                          "type":  "string"
+                                                                                      },
+                                                                                      {
+                                                                                          "type":  "null"
+                                                                                      }
+                                                                                  ],
+                                                                        "title":  "Model Name"
+                                                                    },
+                                                     "mascot_expression":  {
+                                                                               "type":  "string",
+                                                                               "enum":  [
+                                                                                            "neutral",
+                                                                                            "happy",
+                                                                                            "thinking",
+                                                                                            "worried",
+                                                                                            "alert"
+                                                                                        ],
+                                                                               "title":  "Mascot Expression"
+                                                                           },
+                                                     "processing_time_ms":  {
+                                                                                "type":  "integer",
+                                                                                "title":  "Processing Time Ms"
+                                                                            }
+                                                 },
+                                  "type":  "object",
+                                  "required":  [
+                                                   "event_id",
+                                                   "status",
+                                                   "channel",
+                                                   "risk",
+                                                   "action",
+                                                   "explanation",
+                                                   "privacy_entities",
+                                                   "mascot_expression",
+                                                   "processing_time_ms"
+                                               ],
+                                  "title":  "CommunicationResponse"
+                              },
+    "Completion":  {
+                       "properties":  {
+                                          "answers":  {
+                                                          "items":  {
+                                                                        "type":  "integer",
+                                                                        "maximum":  1.0,
+                                                                        "minimum":  0.0
+                                                                    },
+                                                          "type":  "array",
+                                                          "maxItems":  2,
+                                                          "title":  "Answers"
+                                                      },
+                                          "skip":  {
+                                                       "type":  "boolean",
+                                                       "title":  "Skip",
+                                                       "default":  false
+                                                   }
+                                      },
+                       "additionalProperties":  false,
+                       "type":  "object",
+                       "title":  "Completion"
+                   },
+    "ConversationCreate":  {
+                               "properties":  {
+                                                  "title":  {
+                                                                "type":  "string",
+                                                                "maxLength":  200,
+                                                                "minLength":  1,
+                                                                "title":  "Title",
+                                                                "default":  "New Conversation"
+                                                            }
+                                              },
+                               "type":  "object",
+                               "title":  "ConversationCreate"
+                           },
+    "ConversationListResponse":  {
+                                     "properties":  {
+                                                        "items":  {
+                                                                      "items":  {
+                                                                                    "$ref":  "#/components/schemas/ConversationResponse"
+                                                                                },
+                                                                      "type":  "array",
+                                                                      "title":  "Items"
+                                                                  },
+                                                        "total":  {
+                                                                      "type":  "integer",
+                                                                      "title":  "Total"
+                                                                  },
+                                                        "limit":  {
+                                                                      "type":  "integer",
+                                                                      "title":  "Limit"
+                                                                  },
+                                                        "offset":  {
+                                                                       "type":  "integer",
+                                                                       "title":  "Offset"
+                                                                   }
+                                                    },
+                                     "type":  "object",
+                                     "required":  [
+                                                      "items",
+                                                      "total",
+                                                      "limit",
+                                                      "offset"
+                                                  ],
+                                     "title":  "ConversationListResponse"
+                                 },
+    "ConversationResponse":  {
+                                 "properties":  {
+                                                    "id":  {
+                                                               "type":  "string",
+                                                               "format":  "uuid",
+                                                               "title":  "Id"
+                                                           },
+                                                    "title":  {
+                                                                  "type":  "string",
+                                                                  "title":  "Title"
+                                                              },
+                                                    "created_at":  {
+                                                                       "type":  "string",
+                                                                       "format":  "date-time",
+                                                                       "title":  "Created At"
+                                                                   },
+                                                    "updated_at":  {
+                                                                       "type":  "string",
+                                                                       "format":  "date-time",
+                                                                       "title":  "Updated At"
+                                                                   }
+                                                },
+                                 "type":  "object",
+                                 "required":  [
+                                                  "id",
+                                                  "title",
+                                                  "created_at",
+                                                  "updated_at"
+                                              ],
+                                 "title":  "ConversationResponse"
+                             },
+    "ConversationUpdate":  {
+                               "properties":  {
+                                                  "title":  {
+                                                                "type":  "string",
+                                                                "maxLength":  200,
+                                                                "minLength":  1,
+                                                                "title":  "Title"
+                                                            }
+                                              },
+                               "type":  "object",
+                               "required":  [
+                                                "title"
+                                            ],
+                               "title":  "ConversationUpdate"
+                           },
+    "DailyUsage":  {
+                       "properties":  {
+                                          "date":  {
+                                                       "type":  "string",
+                                                       "title":  "Date"
+                                                   },
+                                          "count":  {
+                                                        "type":  "integer",
+                                                        "title":  "Count"
+                                                    }
+                                      },
+                       "type":  "object",
+                       "required":  [
+                                        "date",
+                                        "count"
+                                    ],
+                       "title":  "DailyUsage"
+                   },
+    "Decision":  {
+                     "properties":  {
+                                        "receipt":  {
+                                                        "type":  "string",
+                                                        "maxLength":  3000,
+                                                        "minLength":  1,
+                                                        "title":  "Receipt"
+                                                    },
+                                        "text":  {
+                                                     "type":  "string",
+                                                     "maxLength":  2000,
+                                                     "minLength":  1,
+                                                     "title":  "Text"
+                                                 },
+                                        "action":  {
+                                                       "type":  "string",
+                                                       "enum":  [
+                                                                    "accept",
+                                                                    "edit",
+                                                                    "override"
+                                                                ],
+                                                       "title":  "Action"
+                                                   },
+                                        "confirmed":  {
+                                                          "type":  "boolean",
+                                                          "const":  true,
+                                                          "title":  "Confirmed"
+                                                      }
+                                    },
+                     "additionalProperties":  false,
+                     "type":  "object",
+                     "required":  [
+                                      "receipt",
+                                      "text",
+                                      "action",
+                                      "confirmed"
+                                  ],
+                     "title":  "Decision"
+                 },
+    "DeleteAccountRequest":  {
+                                 "properties":  {
+                                                    "password":  {
+                                                                     "type":  "string",
+                                                                     "maxLength":  128,
+                                                                     "minLength":  1,
+                                                                     "title":  "Password"
+                                                                 },
+                                                    "confirmation":  {
+                                                                         "type":  "string",
+                                                                         "maxLength":  30,
+                                                                         "title":  "Confirmation"
+                                                                     }
+                                                },
+                                 "type":  "object",
+                                 "required":  [
+                                                  "password",
+                                                  "confirmation"
+                                              ],
+                                 "title":  "DeleteAccountRequest"
+                             },
+    "DeviceRegister":  {
+                           "properties":  {
+                                              "installation_id":  {
+                                                                      "type":  "string",
+                                                                      "format":  "uuid",
+                                                                      "title":  "Installation Id"
+                                                                  },
+                                              "device_name":  {
+                                                                  "type":  "string",
+                                                                  "maxLength":  100,
+                                                                  "minLength":  1,
+                                                                  "title":  "Device Name"
+                                                              },
+                                              "operating_system":  {
+                                                                       "type":  "string",
+                                                                       "enum":  [
+                                                                                    "windows",
+                                                                                    "macos",
+                                                                                    "linux"
+                                                                                ],
+                                                                       "title":  "Operating System"
+                                                                   },
+                                              "app_version":  {
+                                                                  "type":  "string",
+                                                                  "maxLength":  30,
+                                                                  "minLength":  1,
+                                                                  "title":  "App Version"
+                                                              }
+                                          },
+                           "type":  "object",
+                           "required":  [
+                                            "installation_id",
+                                            "device_name",
+                                            "operating_system",
+                                            "app_version"
+                                        ],
+                           "title":  "DeviceRegister"
+                       },
+    "DeviceResponse":  {
+                           "properties":  {
+                                              "id":  {
+                                                         "type":  "string",
+                                                         "format":  "uuid",
+                                                         "title":  "Id"
+                                                     },
+                                              "installation_id":  {
+                                                                      "type":  "string",
+                                                                      "format":  "uuid",
+                                                                      "title":  "Installation Id"
+                                                                  },
+                                              "device_name":  {
+                                                                  "type":  "string",
+                                                                  "title":  "Device Name"
+                                                              },
+                                              "operating_system":  {
+                                                                       "type":  "string",
+                                                                       "title":  "Operating System"
+                                                                   },
+                                              "app_version":  {
+                                                                  "type":  "string",
+                                                                  "title":  "App Version"
+                                                              },
+                                              "mascot_enabled":  {
+                                                                     "type":  "boolean",
+                                                                     "title":  "Mascot Enabled"
+                                                                 },
+                                              "clipboard_enabled":  {
+                                                                        "type":  "boolean",
+                                                                        "title":  "Clipboard Enabled"
+                                                                    },
+                                              "selected_text_enabled":  {
+                                                                            "type":  "boolean",
+                                                                            "title":  "Selected Text Enabled"
+                                                                        },
+                                              "created_at":  {
+                                                                 "type":  "string",
+                                                                 "format":  "date-time",
+                                                                 "title":  "Created At"
+                                                             },
+                                              "last_active_at":  {
+                                                                     "type":  "string",
+                                                                     "format":  "date-time",
+                                                                     "title":  "Last Active At"
+                                                                 }
+                                          },
+                           "type":  "object",
+                           "required":  [
+                                            "id",
+                                            "installation_id",
+                                            "device_name",
+                                            "operating_system",
+                                            "app_version",
+                                            "mascot_enabled",
+                                            "clipboard_enabled",
+                                            "selected_text_enabled",
+                                            "created_at",
+                                            "last_active_at"
+                                        ],
+                           "title":  "DeviceResponse"
+                       },
+    "DeviceUpdate":  {
+                         "properties":  {
+                                            "device_name":  {
+                                                                "anyOf":  [
+                                                                              {
+                                                                                  "type":  "string",
+                                                                                  "maxLength":  100,
+                                                                                  "minLength":  1
+                                                                              },
+                                                                              {
+                                                                                  "type":  "null"
+                                                                              }
+                                                                          ],
+                                                                "title":  "Device Name"
+                                                            },
+                                            "app_version":  {
+                                                                "anyOf":  [
+                                                                              {
+                                                                                  "type":  "string",
+                                                                                  "maxLength":  30,
+                                                                                  "minLength":  1
+                                                                              },
+                                                                              {
+                                                                                  "type":  "null"
+                                                                              }
+                                                                          ],
+                                                                "title":  "App Version"
+                                                            },
+                                            "mascot_enabled":  {
+                                                                   "anyOf":  [
+                                                                                 {
+                                                                                     "type":  "boolean"
+                                                                                 },
+                                                                                 {
+                                                                                     "type":  "null"
+                                                                                 }
+                                                                             ],
+                                                                   "title":  "Mascot Enabled"
+                                                               },
+                                            "clipboard_enabled":  {
+                                                                      "anyOf":  [
+                                                                                    {
+                                                                                        "type":  "boolean"
+                                                                                    },
+                                                                                    {
+                                                                                        "type":  "null"
+                                                                                    }
+                                                                                ],
+                                                                      "title":  "Clipboard Enabled"
+                                                                  },
+                                            "selected_text_enabled":  {
+                                                                          "anyOf":  [
+                                                                                        {
+                                                                                            "type":  "boolean"
+                                                                                        },
+                                                                                        {
+                                                                                            "type":  "null"
+                                                                                        }
+                                                                                    ],
+                                                                          "title":  "Selected Text Enabled"
+                                                                      }
+                                        },
+                         "type":  "object",
+                         "title":  "DeviceUpdate"
+                     },
+    "ExamplePatch":  {
+                         "properties":  {
+                                            "text":  {
+                                                         "anyOf":  [
+                                                                       {
+                                                                           "type":  "string",
+                                                                           "maxLength":  2000,
+                                                                           "minLength":  1
+                                                                       },
+                                                                       {
+                                                                           "type":  "null"
+                                                                       }
+                                                                   ],
+                                                         "title":  "Text"
+                                                     }
+                                        },
+                         "additionalProperties":  false,
+                         "type":  "object",
+                         "required":  [
+                                          "text"
+                                      ],
+                         "title":  "ExamplePatch"
+                     },
+    "FeedbackCreate":  {
+                           "properties":  {
+                                              "message_id":  {
+                                                                 "type":  "string",
+                                                                 "format":  "uuid",
+                                                                 "title":  "Message Id"
+                                                             },
+                                              "rating":  {
+                                                             "anyOf":  [
+                                                                           {
+                                                                               "type":  "integer",
+                                                                               "maximum":  5.0,
+                                                                               "minimum":  1.0
+                                                                           },
+                                                                           {
+                                                                               "type":  "null"
+                                                                           }
+                                                                       ],
+                                                             "title":  "Rating"
+                                                         },
+                                              "reaction":  {
+                                                               "anyOf":  [
+                                                                             {
+                                                                                 "type":  "string",
+                                                                                 "enum":  [
+                                                                                              "like",
+                                                                                              "dislike"
+                                                                                          ]
+                                                                             },
+                                                                             {
+                                                                                 "type":  "null"
+                                                                             }
+                                                                         ],
+                                                               "title":  "Reaction"
+                                                           },
+                                              "comment":  {
+                                                              "anyOf":  [
+                                                                            {
+                                                                                "type":  "string",
+                                                                                "maxLength":  2000
+                                                                            },
+                                                                            {
+                                                                                "type":  "null"
+                                                                            }
+                                                                        ],
+                                                              "title":  "Comment"
+                                                          }
+                                          },
+                           "type":  "object",
+                           "required":  [
+                                            "message_id"
+                                        ],
+                           "title":  "FeedbackCreate"
+                       },
+    "FeedbackResponse":  {
+                             "properties":  {
+                                                "id":  {
+                                                           "type":  "string",
+                                                           "format":  "uuid",
+                                                           "title":  "Id"
+                                                       },
+                                                "message_id":  {
+                                                                   "type":  "string",
+                                                                   "format":  "uuid",
+                                                                   "title":  "Message Id"
+                                                               },
+                                                "rating":  {
+                                                               "anyOf":  [
+                                                                             {
+                                                                                 "type":  "integer"
+                                                                             },
+                                                                             {
+                                                                                 "type":  "null"
+                                                                             }
+                                                                         ],
+                                                               "title":  "Rating"
+                                                           },
+                                                "reaction":  {
+                                                                 "anyOf":  [
+                                                                               {
+                                                                                   "type":  "string"
+                                                                               },
+                                                                               {
+                                                                                   "type":  "null"
+                                                                               }
+                                                                           ],
+                                                                 "title":  "Reaction"
+                                                             },
+                                                "comment":  {
+                                                                "anyOf":  [
+                                                                              {
+                                                                                  "type":  "string"
+                                                                              },
+                                                                              {
+                                                                                  "type":  "null"
+                                                                              }
+                                                                          ],
+                                                                "title":  "Comment"
+                                                            },
+                                                "created_at":  {
+                                                                   "type":  "string",
+                                                                   "format":  "date-time",
+                                                                   "title":  "Created At"
+                                                               },
+                                                "updated_at":  {
+                                                                   "type":  "string",
+                                                                   "format":  "date-time",
+                                                                   "title":  "Updated At"
+                                                               }
+                                            },
+                             "type":  "object",
+                             "required":  [
+                                              "id",
+                                              "message_id",
+                                              "rating",
+                                              "reaction",
+                                              "comment",
+                                              "created_at",
+                                              "updated_at"
+                                          ],
+                             "title":  "FeedbackResponse"
+                         },
+    "ForgotPasswordRequest":  {
+                                  "properties":  {
+                                                     "email":  {
+                                                                   "type":  "string",
+                                                                   "format":  "email",
+                                                                   "title":  "Email"
+                                                               }
+                                                 },
+                                  "type":  "object",
+                                  "required":  [
+                                                   "email"
+                                               ],
+                                  "title":  "ForgotPasswordRequest"
+                              },
+    "HTTPValidationError":  {
+                                "properties":  {
+                                                   "detail":  {
+                                                                  "items":  {
+                                                                                "$ref":  "#/components/schemas/ValidationError"
+                                                                            },
+                                                                  "type":  "array",
+                                                                  "title":  "Detail"
+                                                              }
+                                               },
+                                "type":  "object",
+                                "title":  "HTTPValidationError"
+                            },
+    "LoginRequest":  {
+                         "properties":  {
+                                            "email":  {
+                                                          "type":  "string",
+                                                          "format":  "email",
+                                                          "title":  "Email"
+                                                      },
+                                            "password":  {
+                                                             "type":  "string",
+                                                             "title":  "Password"
+                                                         }
+                                        },
+                         "type":  "object",
+                         "required":  [
+                                          "email",
+                                          "password"
+                                      ],
+                         "title":  "LoginRequest"
+                     },
+    "MessageCreate":  {
+                          "properties":  {
+                                             "content":  {
+                                                             "type":  "string",
+                                                             "maxLength":  20000,
+                                                             "minLength":  1,
+                                                             "title":  "Content"
+                                                         },
+                                             "language":  {
+                                                              "anyOf":  [
+                                                                            {
+                                                                                "type":  "string",
+                                                                                "maxLength":  20,
+                                                                                "minLength":  2
+                                                                            },
+                                                                            {
+                                                                                "type":  "null"
+                                                                            }
+                                                                        ],
+                                                              "title":  "Language"
+                                                          }
+                                         },
+                          "type":  "object",
+                          "required":  [
+                                           "content"
+                                       ],
+                          "title":  "MessageCreate"
+                      },
+    "MessageListResponse":  {
+                                "properties":  {
+                                                   "items":  {
+                                                                 "items":  {
+                                                                               "$ref":  "#/components/schemas/MessageResponse"
+                                                                           },
+                                                                 "type":  "array",
+                                                                 "title":  "Items"
+                                                             },
+                                                   "total":  {
+                                                                 "type":  "integer",
+                                                                 "title":  "Total"
+                                                             },
+                                                   "limit":  {
+                                                                 "type":  "integer",
+                                                                 "title":  "Limit"
+                                                             },
+                                                   "offset":  {
+                                                                  "type":  "integer",
+                                                                  "title":  "Offset"
+                                                              }
+                                               },
+                                "type":  "object",
+                                "required":  [
+                                                 "items",
+                                                 "total",
+                                                 "limit",
+                                                 "offset"
+                                             ],
+                                "title":  "MessageListResponse"
+                            },
+    "MessageResponse":  {
+                            "properties":  {
+                                               "id":  {
+                                                          "type":  "string",
+                                                          "format":  "uuid",
+                                                          "title":  "Id"
+                                                      },
+                                               "conversation_id":  {
+                                                                       "type":  "string",
+                                                                       "format":  "uuid",
+                                                                       "title":  "Conversation Id"
+                                                                   },
+                                               "role":  {
+                                                            "type":  "string",
+                                                            "enum":  [
+                                                                         "user",
+                                                                         "assistant"
+                                                                     ],
+                                                            "title":  "Role"
+                                                        },
+                                               "content":  {
+                                                               "type":  "string",
+                                                               "title":  "Content"
+                                                           },
+                                               "language":  {
+                                                                "anyOf":  [
+                                                                              {
+                                                                                  "type":  "string"
+                                                                              },
+                                                                              {
+                                                                                  "type":  "null"
+                                                                              }
+                                                                          ],
+                                                                "title":  "Language"
+                                                            },
+                                               "created_at":  {
+                                                                  "type":  "string",
+                                                                  "format":  "date-time",
+                                                                  "title":  "Created At"
+                                                              }
+                                           },
+                            "type":  "object",
+                            "required":  [
+                                             "id",
+                                             "conversation_id",
+                                             "role",
+                                             "content",
+                                             "language",
+                                             "created_at"
+                                         ],
+                            "title":  "MessageResponse"
+                        },
+    "OTPResponse":  {
+                        "properties":  {
+                                           "message":  {
+                                                           "type":  "string",
+                                                           "title":  "Message"
+                                                       }
+                                       },
+                        "type":  "object",
+                        "required":  [
+                                         "message"
+                                     ],
+                        "title":  "OTPResponse"
+                    },
+    "Onboarding":  {
+                       "properties":  {
+                                          "role":  {
+                                                       "type":  "string",
+                                                       "maxLength":  100,
+                                                       "minLength":  1,
+                                                       "title":  "Role"
+                                                   },
+                                          "goal":  {
+                                                       "type":  "string",
+                                                       "maxLength":  100,
+                                                       "minLength":  1,
+                                                       "title":  "Goal"
+                                                   },
+                                          "languages":  {
+                                                            "items":  {
+                                                                          "type":  "string",
+                                                                          "maxLength":  100,
+                                                                          "minLength":  1
+                                                                      },
+                                                            "type":  "array",
+                                                            "maxItems":  10,
+                                                            "minItems":  1,
+                                                            "title":  "Languages"
+                                                        },
+                                          "recipients":  {
+                                                             "items":  {
+                                                                           "type":  "string",
+                                                                           "maxLength":  100,
+                                                                           "minLength":  1
+                                                                       },
+                                                             "type":  "array",
+                                                             "maxItems":  10,
+                                                             "minItems":  1,
+                                                             "title":  "Recipients"
+                                                         },
+                                          "recipient_culture":  {
+                                                                    "anyOf":  [
+                                                                                  {
+                                                                                      "type":  "string",
+                                                                                      "maxLength":  100,
+                                                                                      "minLength":  1
+                                                                                  },
+                                                                                  {
+                                                                                      "type":  "null"
+                                                                                  }
+                                                                              ],
+                                                                    "title":  "Recipient Culture"
+                                                                },
+                                          "preferred_lesson_length":  {
+                                                                          "type":  "string",
+                                                                          "enum":  [
+                                                                                       "short",
+                                                                                       "standard",
+                                                                                       "long"
+                                                                                   ],
+                                                                          "title":  "Preferred Lesson Length",
+                                                                          "default":  "standard"
+                                                                      },
+                                          "retention_days":  {
+                                                                 "type":  "integer",
+                                                                 "maximum":  30.0,
+                                                                 "minimum":  0.0,
+                                                                 "title":  "Retention Days",
+                                                                 "default":  3
+                                                             }
+                                      },
+                       "additionalProperties":  false,
+                       "type":  "object",
+                       "required":  [
+                                        "role",
+                                        "goal",
+                                        "languages",
+                                        "recipients"
+                                    ],
+                       "title":  "Onboarding"
+                   },
+    "PasswordResetResponse":  {
+                                  "properties":  {
+                                                     "message":  {
+                                                                     "type":  "string",
+                                                                     "title":  "Message"
+                                                                 }
+                                                 },
+                                  "type":  "object",
+                                  "required":  [
+                                                   "message"
+                                               ],
+                                  "title":  "PasswordResetResponse"
+                              },
+    "PreferencesResponse":  {
+                                "properties":  {
+                                                   "preferred_language":  {
+                                                                              "type":  "string",
+                                                                              "title":  "Preferred Language",
+                                                                              "default":  "en"
+                                                                          },
+                                                   "communication_style":  {
+                                                                               "type":  "string",
+                                                                               "title":  "Communication Style",
+                                                                               "default":  "professional"
+                                                                           },
+                                                   "theme":  {
+                                                                 "type":  "string",
+                                                                 "title":  "Theme",
+                                                                 "default":  "system"
+                                                             },
+                                                   "mascot_enabled":  {
+                                                                          "type":  "boolean",
+                                                                          "title":  "Mascot Enabled",
+                                                                          "default":  true
+                                                                      },
+                                                   "notifications_enabled":  {
+                                                                                 "type":  "boolean",
+                                                                                 "title":  "Notifications Enabled",
+                                                                                 "default":  true
+                                                                             },
+                                                   "grammar_correction":  {
+                                                                              "type":  "boolean",
+                                                                              "title":  "Grammar Correction",
+                                                                              "default":  true
+                                                                          },
+                                                   "tone_detection":  {
+                                                                          "type":  "boolean",
+                                                                          "title":  "Tone Detection",
+                                                                          "default":  true
+                                                                      },
+                                                   "reply_suggestions":  {
+                                                                             "type":  "boolean",
+                                                                             "title":  "Reply Suggestions",
+                                                                             "default":  true
+                                                                         },
+                                                   "conversation_history":  {
+                                                                                "type":  "boolean",
+                                                                                "title":  "Conversation History",
+                                                                                "default":  false
+                                                                            },
+                                                   "analytics_enabled":  {
+                                                                             "type":  "boolean",
+                                                                             "title":  "Analytics Enabled",
+                                                                             "default":  false
+                                                                         }
+                                               },
+                                "type":  "object",
+                                "title":  "PreferencesResponse"
+                            },
+    "PreferencesUpdate":  {
+                              "properties":  {
+                                                 "preferred_language":  {
+                                                                            "anyOf":  [
+                                                                                          {
+                                                                                              "type":  "string",
+                                                                                              "maxLength":  20,
+                                                                                              "minLength":  2
+                                                                                          },
+                                                                                          {
+                                                                                              "type":  "null"
+                                                                                          }
+                                                                                      ],
+                                                                            "title":  "Preferred Language"
+                                                                        },
+                                                 "communication_style":  {
+                                                                             "anyOf":  [
+                                                                                           {
+                                                                                               "type":  "string",
+                                                                                               "enum":  [
+                                                                                                            "professional",
+                                                                                                            "friendly",
+                                                                                                            "casual",
+                                                                                                            "formal",
+                                                                                                            "empathetic",
+                                                                                                            "concise"
+                                                                                                        ]
+                                                                                           },
+                                                                                           {
+                                                                                               "type":  "null"
+                                                                                           }
+                                                                                       ],
+                                                                             "title":  "Communication Style"
+                                                                         },
+                                                 "theme":  {
+                                                               "anyOf":  [
+                                                                             {
+                                                                                 "type":  "string",
+                                                                                 "enum":  [
+                                                                                              "light",
+                                                                                              "dark",
+                                                                                              "system"
+                                                                                          ]
+                                                                             },
+                                                                             {
+                                                                                 "type":  "null"
+                                                                             }
+                                                                         ],
+                                                               "title":  "Theme"
+                                                           },
+                                                 "mascot_enabled":  {
+                                                                        "anyOf":  [
+                                                                                      {
+                                                                                          "type":  "boolean"
+                                                                                      },
+                                                                                      {
+                                                                                          "type":  "null"
+                                                                                      }
+                                                                                  ],
+                                                                        "title":  "Mascot Enabled"
+                                                                    },
+                                                 "notifications_enabled":  {
+                                                                               "anyOf":  [
+                                                                                             {
+                                                                                                 "type":  "boolean"
+                                                                                             },
+                                                                                             {
+                                                                                                 "type":  "null"
+                                                                                             }
+                                                                                         ],
+                                                                               "title":  "Notifications Enabled"
+                                                                           },
+                                                 "grammar_correction":  {
+                                                                            "anyOf":  [
+                                                                                          {
+                                                                                              "type":  "boolean"
+                                                                                          },
+                                                                                          {
+                                                                                              "type":  "null"
+                                                                                          }
+                                                                                      ],
+                                                                            "title":  "Grammar Correction"
+                                                                        },
+                                                 "tone_detection":  {
+                                                                        "anyOf":  [
+                                                                                      {
+                                                                                          "type":  "boolean"
+                                                                                      },
+                                                                                      {
+                                                                                          "type":  "null"
+                                                                                      }
+                                                                                  ],
+                                                                        "title":  "Tone Detection"
+                                                                    },
+                                                 "reply_suggestions":  {
+                                                                           "anyOf":  [
+                                                                                         {
+                                                                                             "type":  "boolean"
+                                                                                         },
+                                                                                         {
+                                                                                             "type":  "null"
+                                                                                         }
+                                                                                     ],
+                                                                           "title":  "Reply Suggestions"
+                                                                       },
+                                                 "conversation_history":  {
+                                                                              "anyOf":  [
+                                                                                            {
+                                                                                                "type":  "boolean"
+                                                                                            },
+                                                                                            {
+                                                                                                "type":  "null"
+                                                                                            }
+                                                                                        ],
+                                                                              "title":  "Conversation History"
+                                                                          },
+                                                 "analytics_enabled":  {
+                                                                           "anyOf":  [
+                                                                                         {
+                                                                                             "type":  "boolean"
+                                                                                         },
+                                                                                         {
+                                                                                             "type":  "null"
+                                                                                         }
+                                                                                     ],
+                                                                           "title":  "Analytics Enabled"
+                                                                       }
+                                             },
+                              "type":  "object",
+                              "title":  "PreferencesUpdate"
+                          },
+    "PrivacySummary":  {
+                           "properties":  {
+                                              "conversation_history_enabled":  {
+                                                                                   "type":  "boolean",
+                                                                                   "title":  "Conversation History Enabled"
+                                                                               },
+                                              "analytics_enabled":  {
+                                                                        "type":  "boolean",
+                                                                        "title":  "Analytics Enabled"
+                                                                    },
+                                              "total_conversations":  {
+                                                                          "type":  "integer",
+                                                                          "title":  "Total Conversations"
+                                                                      },
+                                              "total_messages":  {
+                                                                     "type":  "integer",
+                                                                     "title":  "Total Messages"
+                                                                 },
+                                              "total_feedback":  {
+                                                                     "type":  "integer",
+                                                                     "title":  "Total Feedback"
+                                                                 },
+                                              "registered_devices":  {
+                                                                         "type":  "integer",
+                                                                         "title":  "Registered Devices"
+                                                                     },
+                                              "analytics_events":  {
+                                                                       "type":  "integer",
+                                                                       "title":  "Analytics Events"
+                                                                   }
+                                          },
+                           "type":  "object",
+                           "required":  [
+                                            "conversation_history_enabled",
+                                            "analytics_enabled",
+                                            "total_conversations",
+                                            "total_messages",
+                                            "total_feedback",
+                                            "registered_devices",
+                                            "analytics_events"
+                                        ],
+                           "title":  "PrivacySummary"
+                       },
+    "ProfilePatch":  {
+                         "properties":  {
+                                            "role":  {
+                                                         "anyOf":  [
+                                                                       {
+                                                                           "type":  "string",
+                                                                           "maxLength":  100,
+                                                                           "minLength":  1
+                                                                       },
+                                                                       {
+                                                                           "type":  "null"
+                                                                       }
+                                                                   ],
+                                                         "title":  "Role"
+                                                     },
+                                            "goal":  {
+                                                         "anyOf":  [
+                                                                       {
+                                                                           "type":  "string",
+                                                                           "maxLength":  100,
+                                                                           "minLength":  1
+                                                                       },
+                                                                       {
+                                                                           "type":  "null"
+                                                                       }
+                                                                   ],
+                                                         "title":  "Goal"
+                                                     },
+                                            "languages":  {
+                                                              "anyOf":  [
+                                                                            {
+                                                                                "items":  {
+                                                                                              "type":  "string",
+                                                                                              "maxLength":  100,
+                                                                                              "minLength":  1
+                                                                                          },
+                                                                                "type":  "array",
+                                                                                "maxItems":  10,
+                                                                                "minItems":  1
+                                                                            },
+                                                                            {
+                                                                                "type":  "null"
+                                                                            }
+                                                                        ],
+                                                              "title":  "Languages"
+                                                          },
+                                            "recipients":  {
+                                                               "anyOf":  [
+                                                                             {
+                                                                                 "items":  {
+                                                                                               "type":  "string",
+                                                                                               "maxLength":  100,
+                                                                                               "minLength":  1
+                                                                                           },
+                                                                                 "type":  "array",
+                                                                                 "maxItems":  10,
+                                                                                 "minItems":  1
+                                                                             },
+                                                                             {
+                                                                                 "type":  "null"
+                                                                             }
+                                                                         ],
+                                                               "title":  "Recipients"
+                                                           },
+                                            "recipient_culture":  {
+                                                                      "anyOf":  [
+                                                                                    {
+                                                                                        "type":  "string",
+                                                                                        "maxLength":  100,
+                                                                                        "minLength":  1
+                                                                                    },
+                                                                                    {
+                                                                                        "type":  "null"
+                                                                                    }
+                                                                                ],
+                                                                      "title":  "Recipient Culture"
+                                                                  },
+                                            "preferred_lesson_length":  {
+                                                                            "anyOf":  [
+                                                                                          {
+                                                                                              "type":  "string",
+                                                                                              "enum":  [
+                                                                                                           "short",
+                                                                                                           "standard",
+                                                                                                           "long"
+                                                                                                       ]
+                                                                                          },
+                                                                                          {
+                                                                                              "type":  "null"
+                                                                                          }
+                                                                                      ],
+                                                                            "title":  "Preferred Lesson Length"
+                                                                        },
+                                            "retention_days":  {
+                                                                   "anyOf":  [
+                                                                                 {
+                                                                                     "type":  "integer",
+                                                                                     "maximum":  30.0,
+                                                                                     "minimum":  0.0
+                                                                                 },
+                                                                                 {
+                                                                                     "type":  "null"
+                                                                                 }
+                                                                             ],
+                                                                   "title":  "Retention Days"
+                                                               }
+                                        },
+                         "additionalProperties":  false,
+                         "type":  "object",
+                         "title":  "ProfilePatch"
+                     },
+    "ProfileResponse":  {
+                            "properties":  {
+                                               "display_name":  {
+                                                                    "anyOf":  [
+                                                                                  {
+                                                                                      "type":  "string"
+                                                                                  },
+                                                                                  {
+                                                                                      "type":  "null"
+                                                                                  }
+                                                                              ],
+                                                                    "title":  "Display Name"
+                                                                },
+                                               "bio":  {
+                                                           "anyOf":  [
+                                                                         {
+                                                                             "type":  "string"
+                                                                         },
+                                                                         {
+                                                                             "type":  "null"
+                                                                         }
+                                                                     ],
+                                                           "title":  "Bio"
+                                                       },
+                                               "avatar_url":  {
+                                                                  "anyOf":  [
+                                                                                {
+                                                                                    "type":  "string"
+                                                                                },
+                                                                                {
+                                                                                    "type":  "null"
+                                                                                }
+                                                                            ],
+                                                                  "title":  "Avatar Url"
+                                                              },
+                                               "phone_number":  {
+                                                                    "anyOf":  [
+                                                                                  {
+                                                                                      "type":  "string"
+                                                                                  },
+                                                                                  {
+                                                                                      "type":  "null"
+                                                                                  }
+                                                                              ],
+                                                                    "title":  "Phone Number"
+                                                                }
+                                           },
+                            "type":  "object",
+                            "title":  "ProfileResponse"
+                        },
+    "ProfileUpdate":  {
+                          "properties":  {
+                                             "display_name":  {
+                                                                  "anyOf":  [
+                                                                                {
+                                                                                    "type":  "string",
+                                                                                    "maxLength":  100
+                                                                                },
+                                                                                {
+                                                                                    "type":  "null"
+                                                                                }
+                                                                            ],
+                                                                  "title":  "Display Name"
+                                                              },
+                                             "bio":  {
+                                                         "anyOf":  [
+                                                                       {
+                                                                           "type":  "string",
+                                                                           "maxLength":  500
+                                                                       },
+                                                                       {
+                                                                           "type":  "null"
+                                                                       }
+                                                                   ],
+                                                         "title":  "Bio"
+                                                     },
+                                             "avatar_url":  {
+                                                                "anyOf":  [
+                                                                              {
+                                                                                  "type":  "string",
+                                                                                  "maxLength":  2048
+                                                                              },
+                                                                              {
+                                                                                  "type":  "null"
+                                                                              }
+                                                                          ],
+                                                                "title":  "Avatar Url"
+                                                            }
+                                         },
+                          "type":  "object",
+                          "title":  "ProfileUpdate"
+                      },
+    "RefreshRequest":  {
+                           "properties":  {
+                                              "refresh_token":  {
+                                                                    "type":  "string",
+                                                                    "title":  "Refresh Token"
+                                                                }
+                                          },
+                           "type":  "object",
+                           "required":  [
+                                            "refresh_token"
+                                        ],
+                           "title":  "RefreshRequest"
+                       },
+    "ResetPasswordRequest":  {
+                                 "properties":  {
+                                                    "email":  {
+                                                                  "type":  "string",
+                                                                  "format":  "email",
+                                                                  "title":  "Email"
+                                                              },
+                                                    "otp":  {
+                                                                "type":  "string",
+                                                                "maxLength":  6,
+                                                                "minLength":  6,
+                                                                "pattern":  "^\\d{6}$",
+                                                                "title":  "Otp"
+                                                            },
+                                                    "new_password":  {
+                                                                         "type":  "string",
+                                                                         "maxLength":  128,
+                                                                         "minLength":  8,
+                                                                         "title":  "New Password"
+                                                                     }
+                                                },
+                                 "type":  "object",
+                                 "required":  [
+                                                  "email",
+                                                  "otp",
+                                                  "new_password"
+                                              ],
+                                 "title":  "ResetPasswordRequest"
+                             },
+    "RiskAssessment":  {
+                           "properties":  {
+                                              "level":  {
+                                                            "type":  "string",
+                                                            "enum":  [
+                                                                         "low",
+                                                                         "medium",
+                                                                         "high",
+                                                                         "unknown"
+                                                                     ],
+                                                            "title":  "Level"
+                                                        },
+                                              "toxicity_score":  {
+                                                                     "anyOf":  [
+                                                                                   {
+                                                                                       "type":  "number",
+                                                                                       "maximum":  1.0,
+                                                                                       "minimum":  0.0
+                                                                                   },
+                                                                                   {
+                                                                                       "type":  "null"
+                                                                                   }
+                                                                               ],
+                                                                     "title":  "Toxicity Score"
+                                                                 },
+                                              "confidence":  {
+                                                                 "anyOf":  [
+                                                                               {
+                                                                                   "type":  "number",
+                                                                                   "maximum":  1.0,
+                                                                                   "minimum":  0.0
+                                                                               },
+                                                                               {
+                                                                                   "type":  "null"
+                                                                               }
+                                                                           ],
+                                                                 "title":  "Confidence"
+                                                             },
+                                              "tone_label":  {
+                                                                 "type":  "string",
+                                                                 "title":  "Tone Label"
+                                                             },
+                                              "rudeness_indicators":  {
+                                                                          "items":  {
+                                                                                        "type":  "string"
+                                                                                    },
+                                                                          "type":  "array",
+                                                                          "title":  "Rudeness Indicators"
+                                                                      },
+                                              "sensitivity_indicators":  {
+                                                                             "items":  {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                             "type":  "array",
+                                                                             "title":  "Sensitivity Indicators"
+                                                                         },
+                                              "sarcasm_possibility":  {
+                                                                          "anyOf":  [
+                                                                                        {
+                                                                                            "type":  "number"
+                                                                                        },
+                                                                                        {
+                                                                                            "type":  "null"
+                                                                                        }
+                                                                                    ],
+                                                                          "title":  "Sarcasm Possibility"
+                                                                      },
+                                              "reasons":  {
+                                                              "items":  {
+                                                                            "type":  "string"
+                                                                        },
+                                                              "type":  "array",
+                                                              "title":  "Reasons"
+                                                          }
+                                          },
+                           "type":  "object",
+                           "required":  [
+                                            "level",
+                                            "tone_label"
+                                        ],
+                           "title":  "RiskAssessment"
+                       },
+    "SendOTPRequest":  {
+                           "properties":  {
+                                              "email":  {
+                                                            "type":  "string",
+                                                            "format":  "email",
+                                                            "title":  "Email"
+                                                        }
+                                          },
+                           "type":  "object",
+                           "required":  [
+                                            "email"
+                                        ],
+                           "title":  "SendOTPRequest"
+                       },
+    "SignupCompleteRequest":  {
+                                  "properties":  {
+                                                     "email":  {
+                                                                   "type":  "string",
+                                                                   "format":  "email",
+                                                                   "title":  "Email"
+                                                               },
+                                                     "registration_token":  {
+                                                                                "type":  "string",
+                                                                                "maxLength":  128,
+                                                                                "minLength":  43,
+                                                                                "title":  "Registration Token"
+                                                                            },
+                                                     "full_name":  {
+                                                                       "type":  "string",
+                                                                       "maxLength":  100,
+                                                                       "minLength":  2,
+                                                                       "title":  "Full Name"
+                                                                   },
+                                                     "phone_number":  {
+                                                                          "type":  "string",
+                                                                          "maxLength":  16,
+                                                                          "minLength":  8,
+                                                                          "title":  "Phone Number"
+                                                                      },
+                                                     "password":  {
+                                                                      "type":  "string",
+                                                                      "maxLength":  128,
+                                                                      "minLength":  8,
+                                                                      "title":  "Password"
+                                                                  }
+                                                 },
+                                  "type":  "object",
+                                  "required":  [
+                                                   "email",
+                                                   "registration_token",
+                                                   "full_name",
+                                                   "phone_number",
+                                                   "password"
+                                               ],
+                                  "title":  "SignupCompleteRequest"
+                              },
+    "SignupStartRequest":  {
+                               "properties":  {
+                                                  "email":  {
+                                                                "type":  "string",
+                                                                "format":  "email",
+                                                                "title":  "Email"
+                                                            }
+                                              },
+                               "type":  "object",
+                               "required":  [
+                                                "email"
+                                            ],
+                               "title":  "SignupStartRequest"
+                           },
+    "SignupStartResponse":  {
+                                "properties":  {
+                                                   "message":  {
+                                                                   "type":  "string",
+                                                                   "title":  "Message"
+                                                               }
+                                               },
+                                "type":  "object",
+                                "required":  [
+                                                 "message"
+                                             ],
+                                "title":  "SignupStartResponse"
+                            },
+    "SignupVerifyRequest":  {
+                                "properties":  {
+                                                   "email":  {
+                                                                 "type":  "string",
+                                                                 "format":  "email",
+                                                                 "title":  "Email"
+                                                             },
+                                                   "otp":  {
+                                                               "type":  "string",
+                                                               "pattern":  "^[0-9]{6,10}$",
+                                                               "title":  "Otp"
+                                                           }
+                                               },
+                                "type":  "object",
+                                "required":  [
+                                                 "email",
+                                                 "otp"
+                                             ],
+                                "title":  "SignupVerifyRequest"
+                            },
+    "SignupVerifyResponse":  {
+                                 "properties":  {
+                                                    "registration_token":  {
+                                                                               "type":  "string",
+                                                                               "title":  "Registration Token"
+                                                                           },
+                                                    "expires_in":  {
+                                                                       "type":  "integer",
+                                                                       "title":  "Expires In"
+                                                                   }
+                                                },
+                                 "type":  "object",
+                                 "required":  [
+                                                  "registration_token",
+                                                  "expires_in"
+                                              ],
+                                 "title":  "SignupVerifyResponse"
+                             },
+    "SituationInput":  {
+                           "properties":  {
+                                              "type":  {
+                                                           "type":  "string",
+                                                           "maxLength":  100,
+                                                           "minLength":  1,
+                                                           "title":  "Type"
+                                                       },
+                                              "date":  {
+                                                           "type":  "string",
+                                                           "format":  "date",
+                                                           "title":  "Date"
+                                                       },
+                                              "recipient":  {
+                                                                "type":  "string",
+                                                                "maxLength":  100,
+                                                                "minLength":  1,
+                                                                "title":  "Recipient"
+                                                            },
+                                              "recipient_culture":  {
+                                                                        "anyOf":  [
+                                                                                      {
+                                                                                          "type":  "string",
+                                                                                          "maxLength":  100,
+                                                                                          "minLength":  1
+                                                                                      },
+                                                                                      {
+                                                                                          "type":  "null"
+                                                                                      }
+                                                                                  ],
+                                                                        "title":  "Recipient Culture"
+                                                                    },
+                                              "notes":  {
+                                                            "anyOf":  [
+                                                                          {
+                                                                              "type":  "string",
+                                                                              "maxLength":  400
+                                                                          },
+                                                                          {
+                                                                              "type":  "null"
+                                                                          }
+                                                                      ],
+                                                            "title":  "Notes"
+                                                        },
+                                              "pattern":  {
+                                                              "anyOf":  [
+                                                                            {
+                                                                                "type":  "string",
+                                                                                "maxLength":  100,
+                                                                                "minLength":  1
+                                                                            },
+                                                                            {
+                                                                                "type":  "null"
+                                                                            }
+                                                                        ],
+                                                              "title":  "Pattern"
+                                                          }
+                                          },
+                           "additionalProperties":  false,
+                           "type":  "object",
+                           "required":  [
+                                            "type",
+                                            "date",
+                                            "recipient"
+                                        ],
+                           "title":  "SituationInput"
+                       },
+    "TokenPairResponse":  {
+                              "properties":  {
+                                                 "access_token":  {
+                                                                      "type":  "string",
+                                                                      "title":  "Access Token"
+                                                                  },
+                                                 "refresh_token":  {
+                                                                       "type":  "string",
+                                                                       "title":  "Refresh Token"
+                                                                   },
+                                                 "token_type":  {
+                                                                    "type":  "string",
+                                                                    "title":  "Token Type",
+                                                                    "default":  "bearer"
+                                                                }
+                                             },
+                              "type":  "object",
+                              "required":  [
+                                               "access_token",
+                                               "refresh_token"
+                                           ],
+                              "title":  "TokenPairResponse"
+                          },
+    "UserResponse":  {
+                         "properties":  {
+                                            "id":  {
+                                                       "type":  "string",
+                                                       "format":  "uuid",
+                                                       "title":  "Id"
+                                                   },
+                                            "email":  {
+                                                          "type":  "string",
+                                                          "format":  "email",
+                                                          "title":  "Email"
+                                                      },
+                                            "username":  {
+                                                             "type":  "string",
+                                                             "title":  "Username"
+                                                         },
+                                            "is_verified":  {
+                                                                "type":  "boolean",
+                                                                "title":  "Is Verified"
+                                                            },
+                                            "is_active":  {
+                                                              "type":  "boolean",
+                                                              "title":  "Is Active"
+                                                          }
+                                        },
+                         "type":  "object",
+                         "required":  [
+                                          "id",
+                                          "email",
+                                          "username",
+                                          "is_verified",
+                                          "is_active"
+                                      ],
+                         "title":  "UserResponse"
+                     },
+    "ValidationError":  {
+                            "properties":  {
+                                               "loc":  {
+                                                           "items":  {
+                                                                         "anyOf":  [
+                                                                                       {
+                                                                                           "type":  "string"
+                                                                                       },
+                                                                                       {
+                                                                                           "type":  "integer"
+                                                                                       }
+                                                                                   ]
+                                                                     },
+                                                           "type":  "array",
+                                                           "title":  "Location"
+                                                       },
+                                               "msg":  {
+                                                           "type":  "string",
+                                                           "title":  "Message"
+                                                       },
+                                               "type":  {
+                                                            "type":  "string",
+                                                            "title":  "Error Type"
+                                                        },
+                                               "input":  {
+                                                             "title":  "Input"
+                                                         },
+                                               "ctx":  {
+                                                           "type":  "object",
+                                                           "title":  "Context"
+                                                       }
+                                           },
+                            "type":  "object",
+                            "required":  [
+                                             "loc",
+                                             "msg",
+                                             "type"
+                                         ],
+                            "title":  "ValidationError"
+                        },
+    "VerifyOTPRequest":  {
+                             "properties":  {
+                                                "email":  {
+                                                              "type":  "string",
+                                                              "format":  "email",
+                                                              "title":  "Email"
+                                                          },
+                                                "otp":  {
+                                                            "type":  "string",
+                                                            "maxLength":  6,
+                                                            "minLength":  6,
+                                                            "pattern":  "^\\d{6}$",
+                                                            "title":  "Otp"
+                                                        }
+                                            },
+                             "type":  "object",
+                             "required":  [
+                                              "email",
+                                              "otp"
+                                          ],
+                             "title":  "VerifyOTPRequest"
+                         }
+}
