@@ -1,4 +1,5 @@
-﻿from concurrent.futures import ThreadPoolExecutor
+from backend.tests.signup_helper import complete_test_signup
+from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4
 
@@ -14,32 +15,11 @@ def authenticated_account(concurrent_client, sent_otps):
         "password": "ToneNeuron@Test2026",
     }
 
-    response = concurrent_client.post(
-        "/api/v1/auth/register",
-        json={
-            **credentials,
-            "username": f"user_{identity}",
-        },
-    )
-
-    assert response.status_code == 201, response.text
-
-    response = concurrent_client.post(
-        "/api/v1/auth/verify-email",
-        json={
-            "email": credentials["email"],
-            "otp": sent_otps[-1]["otp"],
-        },
-    )
-
-    assert response.status_code == 200, response.text
-
-    response = concurrent_client.post(
-        "/api/v1/auth/login",
-        json=credentials,
-    )
-
-    assert response.status_code == 200, response.text
+    signup_tokens = complete_test_signup(concurrent_client, {**credentials, 'username': f'user_{identity}'})
+    from unittest.mock import Mock
+    response = Mock()
+    response.status_code = 200
+    response.json.return_value = signup_tokens
 
     return credentials, response.json()
 
@@ -207,32 +187,11 @@ def test_concurrent_account_isolation(
         "password": "ToneNeuron@Test2026",
     }
 
-    response = concurrent_client.post(
-        "/api/v1/auth/register",
-        json={
-            **credentials,
-            "username": f"user_{identity}",
-        },
-    )
-
-    assert response.status_code == 201, response.text
-
-    response = concurrent_client.post(
-        "/api/v1/auth/verify-email",
-        json={
-            "email": credentials["email"],
-            "otp": sent_otps[-1]["otp"],
-        },
-    )
-
-    assert response.status_code == 200, response.text
-
-    response = concurrent_client.post(
-        "/api/v1/auth/login",
-        json=credentials,
-    )
-
-    assert response.status_code == 200, response.text
+    signup_tokens = complete_test_signup(concurrent_client, {**credentials, 'username': f'user_{identity}'})
+    from unittest.mock import Mock
+    response = Mock()
+    response.status_code = 200
+    response.json.return_value = signup_tokens
 
     second_session = response.json()
 

@@ -1,3 +1,4 @@
+from backend.tests.signup_helper import complete_test_signup
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4
@@ -26,32 +27,11 @@ def recovery_account(
         "password": "OriginalPassword123!",
     }
 
-    response = concurrent_client.post(
-        "/api/v1/auth/register",
-        json=credentials,
-    )
-
-    assert response.status_code == 201
-
-    response = concurrent_client.post(
-        "/api/v1/auth/verify-email",
-        json={
-            "email": credentials["email"],
-            "otp": sent_otps[-1]["otp"],
-        },
-    )
-
-    assert response.status_code == 200
-
-    response = concurrent_client.post(
-        "/api/v1/auth/login",
-        json={
-            "email": credentials["email"],
-            "password": credentials["password"],
-        },
-    )
-
-    assert response.status_code == 200
+    signup_tokens = complete_test_signup(concurrent_client, credentials)
+    from unittest.mock import Mock
+    response = Mock()
+    response.status_code = 200
+    response.json.return_value = signup_tokens
 
     tokens = response.json()
 

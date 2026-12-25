@@ -45,7 +45,6 @@ endpoints:
   - POST
   policies:
   - login
-  - authentication
   - ip_authentication
 - path: /api/v1/account/change-password
   methods:
@@ -84,11 +83,17 @@ endpoints:
   methods:
   - POST
   policies:
-  - authentication
+  - signup_verification
   - ip_authentication
 - path: /api/v1/auth/signup/complete
   methods:
   - POST
   policies:
-  - authentication
+  - signup_completion
+  - ip_authentication
+- path: /api/v1/auth/refresh
+  methods:
+  - POST
+  policies:
+  - session_refresh
   - ip_authentication

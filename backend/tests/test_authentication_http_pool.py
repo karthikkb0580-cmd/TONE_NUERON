@@ -1,15 +1,15 @@
-﻿from uuid import uuid4
+from uuid import uuid4
 
 from backend.app.main import app
 from backend.app.services.redis_authentication import (
     redis_authentication,
     active_redis_client,
 )
+from backend.tests.signup_helper import complete_test_signup
 
 
 def test_http_authentication_reuses_pool(
     client,
-    sent_otps,
     monkeypatch,
 ):
     shared_client = app.state.authentication_redis
@@ -44,28 +44,19 @@ def test_http_authentication_reuses_pool(
 
     identity = uuid4().hex
 
-    email = f"{identity}@example.com"
+    credentials = {
+        "email": f"{identity}@example.com",
+        "username": f"user_{identity[:12]}",
+        "password": "PoolingPassword123!",
+    }
 
-    response = client.post(
-        "/api/v1/auth/register",
-        json={
-            "email": email,
-            "username": f"user_{identity[:12]}",
-            "password": "PoolingPassword123!",
-        },
+    tokens = complete_test_signup(
+        client,
+        credentials,
     )
 
-    assert response.status_code == 201
-
-    response = client.post(
-        "/api/v1/auth/verify-email",
-        json={
-            "email": email,
-            "otp": sent_otps[-1]["otp"],
-        },
-    )
-
-    assert response.status_code == 200
+    assert tokens["access_token"]
+    assert tokens["refresh_token"]
 
     assert len(observed) >= 2
 

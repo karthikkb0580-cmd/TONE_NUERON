@@ -25,58 +25,81 @@ def complete_registration(
     )
 
     try:
-        existing_user = db.scalar(
-            select(User).where(
-                func.lower(User.email) == email
+        user = db.scalar(
+            select(User)
+            .where(func.lower(User.email) == email)
+            .with_for_update()
+        )
+
+        if user is not None:
+            if not user.is_active:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Account is disabled.",
+                )
+
+            if user.is_verified:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Account already exists. Please sign in.",
+                )
+
+            user.password_hash = hash_password(data.password)
+            user.is_verified = True
+
+        else:
+            user = User(
+                id=uuid.uuid4(),
+                email=email,
+                username=f"user_{uuid.uuid4().hex}",
+                password_hash=hash_password(data.password),
+                is_verified=True,
+                is_active=True,
+            )
+
+            db.add(user)
+            db.flush()
+
+        profile = db.scalar(
+            select(UserProfile).where(
+                UserProfile.user_id == user.id
             )
         )
 
-        if existing_user is not None:
-            raise HTTPException(
-                status_code=409,
-                detail="Account already exists. Please sign in or reset your password.",
+        if profile is None:
+            profile = UserProfile(
+                user_id=user.id,
+                display_name=data.full_name,
+                phone_number=data.phone_number,
             )
 
-        user = User(
-            id=uuid.uuid4(),
-            email=email,
-            username=f"user_{uuid.uuid4().hex}",
-            password_hash=hash_password(data.password),
-            is_verified=True,
-            is_active=True,
+            db.add(profile)
+
+        else:
+            profile.display_name = data.full_name
+            profile.phone_number = data.phone_number
+
+        preferences = db.scalar(
+            select(UserPreferences).where(
+                UserPreferences.user_id == user.id
+            )
         )
 
-        db.add(user)
-        db.flush()
-
-        profile = UserProfile(
-            user_id=user.id,
-            display_name=data.full_name,
-            phone_number=data.phone_number,
-        )
-
-        preferences = UserPreferences(
-            user_id=user.id,
-        )
-
-        db.add_all([
-            profile,
-            preferences,
-        ])
+        if preferences is None:
+            db.add(
+                UserPreferences(user_id=user.id)
+            )
 
         db.flush()
 
-        return create_session(
-            db,
-            user.id,
-        )
+        return create_session(db, user.id)
 
     except IntegrityError as exc:
         db.rollback()
 
         raise HTTPException(
             status_code=409,
-            detail="Unable to create account. Please sign in or restart registration.",
+            detail="Unable to complete registration. Please restart signup.",
         ) from exc
 
     except SQLAlchemyError as exc:
@@ -84,7 +107,7 @@ def complete_registration(
 
         raise HTTPException(
             status_code=503,
-            detail="Registration could not be completed. Please sign in if your account was created, or verify your email again.",
+            detail="Registration temporarily unavailable.",
         ) from exc
 
     except Exception:

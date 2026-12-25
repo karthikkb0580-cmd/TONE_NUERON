@@ -95,8 +95,16 @@ class ToneShieldMiddleware(BaseHTTPMiddleware):
                 decision.retry_after,
             )
 
+            exhausted = [
+                item.policy_name
+                for item in decision.decisions
+                if item.retry_after > 0
+            ]
+
             logger.warning(
-                "ToneShield request limit exceeded"
+                "ToneShield request limit exceeded: policies=%s retry_after=%s",
+                exhausted,
+                retry_after,
             )
 
             return JSONResponse(

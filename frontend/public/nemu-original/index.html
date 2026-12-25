@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tone Neuron | Meet NEMU • AI communication coaching for global teams</title><script>try{if(localStorage.getItem('tone-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script><link rel="stylesheet"  href="style.css?v=charcoal2"><link rel="icon" href="nemu.png"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tone Neuron | Meet NEMU • AI communication coaching for global teams</title><script>try{if(localStorage.getItem('tone-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script><link rel="stylesheet"  href="style.css?v=1798182486"><link rel="icon" href="nemu.png"></head>
 <body><div id="dot"></div><div id="ring"></div>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
 
@@ -127,10 +127,41 @@ Change email address
 <form id="login" hidden><label>Email address<input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="email" required></label>
 <label>Password<input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required maxlength="128"></label>
 
-<div class="forgot-password-row"><a href="/forgot-password">Forgot password?</a></div>
+
+<div class="forgot-password-row"><button type="button" id="nemuForgotLink" class="auth-link">Forgot password?</button></div>
 <button id="finish" type="submit" class="btn peach">Continue</button>
 <p id="loginStatus" class="join-status" role="status"></p>
 
-</form></dialog>
+</form>
+<form id="nemuRecovery" hidden>
+    <label>Email address
+        <input id="recoveryEmail" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+    </label>
 
-<script type="module" src="main.js?v=auth06"></script></body></html>
+    <div id="recoveryDetails" hidden>
+        <label>Verification code
+            <input id="recoveryOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter verification code" pattern="[0-9]{6,10}" maxlength="10" disabled>
+        </label>
+
+        <label>New password
+            <input id="recoveryPassword" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" minlength="8" maxlength="128" disabled>
+        </label>
+
+        <label>Confirm password
+            <input id="recoveryConfirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="8" maxlength="128" disabled>
+        </label>
+
+        <button id="recoveryResend" class="auth-link" type="button">Resend code</button>
+    </div>
+
+    <button id="recoverySubmit" class="btn peach" type="submit">Send verification code</button>
+
+    <p id="recoveryStatus" role="status" aria-live="polite"></p>
+
+    <button id="recoveryBack" class="auth-link" type="button">Back to sign in</button>
+</form>
+
+</dialog>
+
+<script type="module" src="main.js?v=1798182486"></script><script type="module" src="recovery.mjs?v=1798182486"></script>
+</body></html>

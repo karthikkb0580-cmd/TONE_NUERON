@@ -89,14 +89,17 @@ def register_user(
     return user
 
 
+
 def authenticate_user(
     db: Session,
     email: str,
     password: str,
 ) -> User:
+    normalized_email = email.strip().lower()
+
     user = db.scalar(
         select(User).where(
-            func.lower(User.email) == email.strip().lower()
+            func.lower(User.email) == normalized_email
         )
     )
 
@@ -108,10 +111,7 @@ def authenticate_user(
             detail="Invalid email or password.",
         )
 
-    if not verify_password(
-        password,
-        user.password_hash,
-    ):
+    if not verify_password(password, user.password_hash):
         raise HTTPException(
             status_code=401,
             detail="Invalid email or password.",
@@ -126,7 +126,7 @@ def authenticate_user(
     if not user.is_verified:
         raise HTTPException(
             status_code=403,
-            detail="Please verify your email before logging in.",
+            detail="Registration incomplete. Please complete signup.",
         )
 
     return user

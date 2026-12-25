@@ -6,7 +6,7 @@ import {
  verifySignup,
  completeSignup,
  authError
-} from './auth-runtime/auth.js'
+} from './auth-runtime/auth.js?v=1798182486'
 
 import {createMate} from './robot.mjs?v=charcoal2'
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
@@ -240,6 +240,14 @@ document.fonts.ready.then(measure);measure()
 
 
 
+
+function showAuthNotice(element, message, kind) {
+    element.dataset.notice = kind
+    element.setAttribute('role', 'status')
+    element.setAttribute('aria-live', 'polite')
+    element.textContent = message
+}
+
 const join = $('#join')
 const loginForm = $('#login')
 const status = join.querySelector('.join-status')
@@ -360,7 +368,7 @@ function restartSignup(message) {
 
  setStage('email')
 
- status.textContent = message
+ showAuthNotice(status, message, 'error')
  emailInput.focus()
 }
 
@@ -430,10 +438,10 @@ resendButton.onclick = async () => {
   await resendSignup(signupEmail)
 
   otpInput.value = ''
-  status.textContent = 'A new verification code has been sent.'
+  showAuthNotice(status, 'A new verification code has been sent.', 'success')
   otpInput.focus()
  } catch (error) {
-  status.textContent = authError(error)
+  showAuthNotice(status, authError(error), 'error')
  } finally {
   setBusy(false)
  }
@@ -475,6 +483,7 @@ join.onsubmit = async event => {
    otpInput.value = ''
 
    setStage('profile')
+    showAuthNotice(status, 'Email verified successfully.', 'success')
 
    stopTimer()
    updateCountdown()
@@ -512,7 +521,7 @@ join.onsubmit = async event => {
   ) {
    restartSignup(authError(error))
   } else {
-   status.textContent = authError(error)
+   showAuthNotice(status, authError(error), 'error')
   }
 
  } finally {
@@ -521,31 +530,59 @@ join.onsubmit = async event => {
  }
 }
 
+
 loginForm.onsubmit = async event => {
  event.preventDefault()
 
  if (busy) return
 
- setBusy(true)
- loginButton.textContent = 'Signing in...'
+ const email = $('#loginEmail').value.trim()
+ const password = $('#loginPassword').value
+
  loginStatus.textContent = ''
 
+ if (!email || !password) {
+  showAuthNotice(
+   loginStatus,
+   'Please enter your email and password.',
+   'error'
+  )
+  return
+ }
+
+ setBusy(true)
+ loginButton.textContent = 'Signing in...'
+
+ let authenticated = false
+
  try {
-  await login(
-   $('#loginEmail').value.trim(),
-   $('#loginPassword').value
+  await login(email, password)
+
+  authenticated = true
+
+  loginButton.textContent = 'Opening dashboard...'
+
+  showAuthNotice(
+   loginStatus,
+   'Login successful. Opening your workspace...',
+   'success'
   )
 
-  clearForms()
+  $('#loginPassword').value = ''
 
   window.location.replace('/dashboard')
 
  } catch (error) {
-  loginStatus.textContent = authError(error)
-
+  showAuthNotice(
+   loginStatus,
+   authError(error),
+   'error'
+  )
  } finally {
-  setBusy(false)
-  loginButton.textContent = 'Continue'
+  if (!authenticated) {
+   setBusy(false)
+   loginButton.textContent = 'Continue'
+  }
  }
 }
 

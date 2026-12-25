@@ -144,22 +144,81 @@ def run(journey: Journey) -> None:
         email = f"{username}@example.com"
         password = "E2eSynthetic!" + uuid4().hex
         creds = {"email": email, "password": password}
-        registered = journey.request(
-            "Register",
-            client.post("/api/v1/auth/register", json=creds | {"username": username}),
-            201,
-        )
-        journey.check(
-            "OTP dispatched without external email",
-            len(codes) == 1 and not registered["is_verified"],
-        )
         journey.request(
-            "Verify OTP",
+            "Start signup",
             client.post(
-                "/api/v1/auth/verify-email", json={"email": email, "otp": codes[0]}
+                "/api/v1/auth/signup/start",
+                json={"email": email},
             ),
         )
+
+        journey.check(
+            "OTP dispatched without external email",
+            len(codes) == 1,
+        )
+
+        journey.check(
+            "No account before email verification",
+            db.scalar(
+                select(User).where(User.email == email)
+            ) is None,
+        )
+
+        verified = journey.request(
+            "Verify signup OTP",
+            client.post(
+                "/api/v1/auth/signup/verify",
+                json={
+                    "email": email,
+                    "otp": codes[0],
+                },
+            ),
+        )
+
+        journey.check(
+            "No account before profile completion",
+            db.scalar(
+                select(User).where(User.email == email)
+            ) is None,
+        )
+
+        signup_tokens = journey.request(
+            "Complete signup",
+            client.post(
+                "/api/v1/auth/signup/complete",
+                json={
+                    "email": email,
+                    "registration_token": verified["registration_token"],
+                    "full_name": username,
+                    "phone_number": "+919876543210",
+                    "password": password,
+                },
+            ),
+            201,
+        )
+
+        registered = journey.request(
+            "Signup session authenticated",
+            client.get(
+                "/api/v1/auth/me",
+                headers={
+                    "Authorization": f"Bearer {signup_tokens['access_token']}"
+                },
+            ),
+        )
+
+        journey.check(
+            "Account permanently verified",
+            registered["is_verified"] is True,
+        )
+
         tokens = journey.request("Login", client.post("/api/v1/auth/login", json=creds))
+
+        journey.check(
+            "Login does not send another OTP",
+            len(codes) == 1,
+        )
+
         rotated = journey.request(
             "Refresh",
             client.post(

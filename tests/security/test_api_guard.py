@@ -47,7 +47,9 @@ def test_login_policy():
         "POST",
     )
 
-    assert "authentication" in policies
+    assert "authentication" not in policies
+    assert "login" in policies
+    assert "ip_authentication" in policies
 
 
 def test_ml_policy():

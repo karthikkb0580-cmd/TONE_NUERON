@@ -128,3 +128,15 @@ policies:
     capacity: 3
     refill_rate: 0.00027770063871146905
     cost: 1
+  signup_verification:
+    capacity: 5
+    refill_rate: 0.05
+    cost: 1
+  signup_completion:
+    capacity: 5
+    refill_rate: 0.05
+    cost: 1
+  session_refresh:
+    capacity: 5
+    refill_rate: 0.05
+    cost: 1

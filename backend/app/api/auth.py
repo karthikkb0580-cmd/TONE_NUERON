@@ -65,27 +65,11 @@ router = APIRouter(
 bearer_scheme = HTTPBearer()
 
 
-@router.post(
-    "/register",
-    response_model=RegisterResponse,
-    status_code=201,
-)
-def register(
-    request: Request,
-    data: RegisterRequest,
-    db: Session = Depends(get_db),
-):
-    user = register_user(db, data)
-
-    return RegisterResponse(
-        id=user.id,
-        email=user.email,
-        username=user.username,
-        is_verified=user.is_verified,
-        message=(
-            "Registration successful. "
-            "Check your email for the verification code."
-        ),
+@router.post("/register", deprecated=True)
+def register():
+    raise HTTPException(
+        status_code=410,
+        detail="Use the email-first signup workflow.",
     )
 
 

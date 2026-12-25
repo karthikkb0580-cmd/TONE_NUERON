@@ -6,7 +6,7 @@ import pytest
 @pytest.mark.parametrize(
     "method,path,capacity",
     [
-        ("POST", "/api/v1/auth/register", 3),
+        ("POST", "/api/v1/auth/signup/start", 3),
         ("POST", "/api/v1/account/change-password", 5),
         ("DELETE", "/api/v1/account", 3),
         ("GET", "/api/v1/privacy/export", 3),

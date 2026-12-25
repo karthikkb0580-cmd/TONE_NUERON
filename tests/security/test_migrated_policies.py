@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from backend.app.security.api_guard import APISecurityGuard
 from backend.app.security.api_config import get_api_security_policies
@@ -16,7 +16,7 @@ from backend.app.security.config import get_security_policies
         (
             "/api/v1/auth/login",
             "POST",
-            {"login", "authentication", "ip_authentication"},
+            {'login', 'ip_authentication'},
         ),
         (
             "/api/v1/account/change-password",

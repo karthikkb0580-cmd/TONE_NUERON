@@ -64,22 +64,25 @@ def test_registration_email_failure(
     db_session,
     monkeypatch,
 ):
+    from importlib import import_module
+
+    module = import_module(
+        "backend.app.services.registration_service"
+    )
 
     def fail(*args, **kwargs):
         raise EmailDeliveryError()
 
     monkeypatch.setattr(
-        otp_service,
+        module,
         "send_verification_email",
         fail,
     )
 
     response = client.post(
-        "/api/v1/auth/register",
+        "/api/v1/auth/signup/start",
         json={
             "email": "emailfailure@example.com",
-            "username": "email_failure_test",
-            "password": "TestPassword@123",
         },
     )
 
@@ -91,5 +94,4 @@ def test_registration_email_failure(
         )
     )
 
-    assert user is not None
-    assert user.is_verified is False
+    assert user is None
