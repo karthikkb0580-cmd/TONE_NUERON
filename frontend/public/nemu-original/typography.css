@@ -1,0 +1,43 @@
+﻿body {
+    font-family: "DM Sans", NemuDM, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Space Grotesk", NemuSpace, Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: -.045em;
+}
+
+p {
+    letter-spacing: -.012em;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: "DM Sans", NemuDM, Arial, sans-serif;
+}
+
+button {
+    font-weight: 700;
+    letter-spacing: -.015em;
+}
+
+dialog h1,
+dialog h2,
+dialog h3 {
+    letter-spacing: -.04em;
+}
+
+dialog label {
+    font-weight: 600;
+}
+
+dialog input {
+    font-weight: 400;
+    letter-spacing: -.01em;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import {
     NavLink,
     Outlet,
@@ -25,6 +26,7 @@ import {
 import { useThemeStore } from "../../store/themeStore";
 import "./workspace.css";
 import "./ambient-workspace.css";
+import "./workspace-refinement.css";
 
 export type WorkspaceUser = {
     id: string;
@@ -58,6 +60,17 @@ export default function DashboardLayout() {
         useState(false);
 
     const [menuOpen, setMenuOpen] = useState(false);
+
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(
+        () => localStorage.getItem("nemu-sidebar-collapsed") === "true"
+    );
+
+    useEffect(() => {
+        localStorage.setItem(
+            "nemu-sidebar-collapsed",
+            String(sidebarCollapsed)
+        );
+    }, [sidebarCollapsed]);
 
     useEffect(() => {
         localStorage.setItem("tone-theme", theme);
@@ -144,7 +157,9 @@ export default function DashboardLayout() {
     return (
         <div
             ref={root}
-            className="nemu-workspace"
+            className={`nemu-workspace ${
+                sidebarCollapsed ? "sidebar-collapsed" : ""
+            }`}
             data-theme={theme}
             style={{
                 "--transition-duration":
@@ -170,6 +185,29 @@ export default function DashboardLayout() {
                 }
             >
                 <div className="workspace-brand">
+                    <button
+                        type="button"
+                        className="workspace-collapse"
+                        aria-label={
+                            sidebarCollapsed
+                                ? "Expand sidebar"
+                                : "Collapse sidebar"
+                        }
+                        aria-expanded={!sidebarCollapsed}
+                        aria-controls="workspace-navigation"
+                        title={
+                            sidebarCollapsed
+                                ? "Expand sidebar"
+                                : "Collapse sidebar"
+                        }
+                        onClick={() =>
+                            setSidebarCollapsed(value => !value)
+                        }
+                    >
+                        {sidebarCollapsed
+                            ? <PanelLeftOpen size={20} />
+                            : <PanelLeftClose size={20} />}
+                    </button>
                     
 
                     <div>
@@ -186,10 +224,12 @@ export default function DashboardLayout() {
                     </button>
                 </div>
 
-                <nav aria-label="Dashboard navigation">
+                <nav id="workspace-navigation" aria-label="Dashboard navigation">
                     {dashboardNavigation.map(item => (
                         <NavLink
                             key={item.path}
+                            title={item.label}
+                            aria-label={item.label}
                             to={item.path}
                             end={item.end}
                             onClick={() => setMenuOpen(false)}
