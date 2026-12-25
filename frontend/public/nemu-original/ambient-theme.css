@@ -1,0 +1,68 @@
+﻿:root,
+[data-theme="light"] {
+    --tone-base: #e6ebe7;
+    --tone-surface: #f1f4f0;
+    --tone-green: #245d46;
+    --tone-purple: #65418a;
+    --tone-green-glow: #64957b55;
+    --tone-purple-glow: #a18ac555;
+    --tone-green-soft: #245d4612;
+    --tone-purple-soft: #65418a12;
+    --tone-border: #245d4626;
+    --tone-text: #202c42;
+    --tone-muted: #52605b;
+    --tone-peach: #e9ac91;
+    --tone-shadow: #202c4212;
+}
+
+[data-theme="dark"],
+body.dark,
+html.dark {
+    --tone-base: #131314;
+    --tone-surface: #191b1b;
+    --tone-green: #245d46;
+    --tone-purple: #65418a;
+    --tone-green-glow: #174c3670;
+    --tone-purple-glow: #56357870;
+    --tone-green-soft: #245d4626;
+    --tone-purple-soft: #65418a26;
+    --tone-border: #ffffff16;
+    --tone-text: #f3f0eb;
+    --tone-muted: #a8b3ac;
+    --tone-peach: #e9ac91;
+    --tone-shadow: #00000030;
+}
+
+:root,
+[data-theme],
+body.dark,
+html.dark {
+    --tone-ambient:
+        radial-gradient(
+            ellipse 65% 90% at 0% 50%,
+            var(--tone-green-glow),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 65% 90% at 100% 50%,
+            var(--tone-purple-glow),
+            transparent 100%
+        ),
+        var(--tone-base);
+}
+
+html {
+    background-color: var(--tone-base);
+}
+
+body {
+    background: var(--tone-ambient);
+    background-attachment: fixed;
+    min-height: 100dvh;
+}
+
+::selection {
+    background: var(--tone-purple);
+    color: white;
+}
+
