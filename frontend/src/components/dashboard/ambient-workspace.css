@@ -1,0 +1,116 @@
+﻿.nemu-workspace,
+.nemu-workspace[data-theme="light"],
+.nemu-workspace[data-theme="dark"] {
+    --bg: var(--tone-base);
+    --surface: var(--tone-surface);
+    --text: var(--tone-text);
+    --muted: var(--tone-muted);
+    --border: var(--tone-border);
+    --accent-soft: var(--tone-green-soft);
+    --glow: var(--tone-green-glow);
+
+    background: var(--tone-ambient);
+    background-attachment: fixed;
+}
+
+.nemu-workspace[data-theme="dark"] {
+    --accent: var(--tone-peach);
+}
+
+.nemu-workspace[data-theme="light"] {
+    --accent: var(--tone-green);
+}
+
+.workspace-ambient {
+    background: none;
+}
+
+.workspace-cursor {
+    background: radial-gradient(
+        350px circle at var(--cursor-x) var(--cursor-y),
+        var(--tone-purple-soft),
+        transparent 90%
+    );
+}
+
+.workspace-sidebar {
+    background:
+        radial-gradient(
+            ellipse at 0% 50%,
+            var(--tone-green-soft),
+            transparent 100%
+        ),
+        var(--tone-base);
+    border-color: var(--tone-border);
+}
+
+.workspace-nav.active {
+    background: linear-gradient(
+        90deg,
+        var(--tone-green-soft),
+        var(--tone-purple-soft)
+    );
+    border-color: var(--tone-border);
+}
+
+.workspace-nav:hover {
+    background: var(--tone-purple-soft);
+}
+
+.workspace-panel:not(.workspace-hero) {
+    background:
+        radial-gradient(
+            ellipse at 0% 50%,
+            var(--tone-green-soft),
+            transparent 85%
+        ),
+        radial-gradient(
+            ellipse at 100% 50%,
+            var(--tone-purple-soft),
+            transparent 85%
+        ),
+        var(--tone-surface);
+    border-color: var(--tone-border);
+    box-shadow: 0 10px 35px var(--tone-shadow);
+}
+
+.workspace-hero {
+    background: transparent;
+}
+
+.nemu-stage-light {
+    background:
+        radial-gradient(
+            ellipse at 15% 50%,
+            var(--tone-green-glow),
+            transparent 65%
+        ),
+        radial-gradient(
+            ellipse at 85% 50%,
+            var(--tone-purple-glow),
+            transparent 65%
+        );
+    opacity: .65;
+    filter: blur(35px);
+}
+
+.workspace-action,
+.nemu-workspace[data-theme="light"] .workspace-action {
+    background: var(--tone-peach);
+    color: #202c42;
+    border-color: var(--tone-peach);
+}
+
+.workspace-icon:hover {
+    background: var(--tone-purple-soft);
+}
+
+.workspace-status {
+    background: var(--tone-green-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .workspace-cursor {
+        display: none;
+    }
+}

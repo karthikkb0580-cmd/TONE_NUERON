@@ -1,0 +1,32 @@
+﻿body {
+    background: var(--tone-ambient);
+    background-attachment: fixed;
+}
+
+dialog {
+    background:
+        radial-gradient(
+            ellipse at 0% 50%,
+            var(--tone-green-soft),
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse at 100% 50%,
+            var(--tone-purple-soft),
+            transparent 70%
+        ),
+        var(--tone-surface);
+    color: var(--tone-text);
+    border-color: var(--tone-border);
+    box-shadow: 0 20px 70px var(--tone-shadow);
+}
+
+dialog input:focus {
+    border-color: var(--tone-purple);
+    outline-color: var(--tone-purple);
+}
+
+dialog::backdrop {
+    background: #10151188;
+    backdrop-filter: blur(10px);
+}

@@ -24,6 +24,7 @@ import {
 } from "../../config/dashboard/workspace";
 import { useThemeStore } from "../../store/themeStore";
 import "./workspace.css";
+import "./ambient-workspace.css";
 
 export type WorkspaceUser = {
     id: string;
