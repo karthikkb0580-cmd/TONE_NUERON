@@ -122,3 +122,7 @@ redis_inventory.txt
 tone_memory_source.txt
 redis_inventory.txt
 database_inventory.txt
+
+.venv-desktop/
+
+desktop_app/**/__pycache__/
