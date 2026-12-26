@@ -1,0 +1,16 @@
+﻿{
+    "enabled": true,
+    "scan_interval_ms": 500,
+    "idle_before_exploration_seconds": 12,
+    "exploration_radius": 220,
+    "minimum_rest_seconds": 20,
+    "manual_position_cooldown_seconds": 15,
+    "movement_duration_ms": 850,
+    "cursor_clearance": 100,
+    "corner_inset": 32,
+    "allow_title_bars": true,
+    "allow_taskbar": true,
+    "allow_screen_edges": true,
+    "avoid_offscreen": true,
+    "avoid_window_controls": true
+}

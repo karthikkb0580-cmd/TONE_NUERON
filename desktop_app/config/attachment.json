@@ -1,0 +1,15 @@
+﻿{
+    "enabled": true,
+    "snap_distance": 48,
+    "corner_inset": 28,
+    "tracking_interval_ms": 50,
+    "screen_edges": true,
+    "title_bar_corners": true,
+    "taskbar": true,
+    "follow_window": true,
+    "detach_on_drag": true,
+    "seat_anchor": {
+        "x": 0.5,
+        "y": 0.78
+    }
+}

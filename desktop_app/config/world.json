@@ -1,0 +1,18 @@
+﻿{
+    "enabled": true,
+    "scan_interval_ms": 500,
+    "minimum_window_width": 180,
+    "minimum_window_height": 120,
+    "minimum_surface_width": 100,
+    "minimum_taskbar_visibility": 0.5,
+    "cursor_clearance": 100,
+    "surface_margin": 16,
+    "detect_taskbars": true,
+    "detect_windows": true,
+    "detect_monitors": true,
+    "detect_screen_edges": true,
+    "exclude_minimized": true,
+    "exclude_cloaked": true,
+    "exclude_own_process": true,
+    "avoid_occluded_surfaces": true
+}

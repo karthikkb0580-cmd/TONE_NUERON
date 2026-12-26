@@ -1,0 +1,30 @@
+﻿{
+    "mascot": {
+        "name": "NEMU",
+        "width": 320,
+        "height": 360,
+        "screen_margin": 24,
+        "default_position": "bottom_right",
+        "always_on_top": true,
+        "minimum_scale": 0.5,
+        "maximum_scale": 1.5
+    },
+    "permissions": {
+        "camera": true,
+        "microphone": true,
+        "screen_capture": true,
+        "system_audio": true,
+        "require_all": true
+    },
+    "feedback": {
+        "mode": "text",
+        "duration_seconds": 8,
+        "cooldown_seconds": 15
+    },
+    "privacy": {
+        "capture_on_startup": false,
+        "store_raw_audio": false,
+        "store_raw_video": false,
+        "store_screen_recordings": false
+    }
+}
