@@ -1,4 +1,4 @@
-﻿.nemu-workspace {
+.nemu-workspace {
     --sidebar-width: 260px;
     --sidebar-collapsed-width: 82px;
     --sidebar-transition: 320ms cubic-bezier(.22, 1, .36, 1);
@@ -116,40 +116,32 @@
 
 @media (min-width: 901px) {
     .sidebar-collapsed .workspace-sidebar {
-        width: var(--sidebar-collapsed-width);
-        padding-inline: 14px;
+        width: 100%;
+        padding: 12px clamp(18px, 3vw, 48px);
     }
 
     .sidebar-collapsed .workspace-main {
-        margin-left: var(--sidebar-collapsed-width);
+        margin-left: 0;
     }
 
     .sidebar-collapsed .workspace-brand {
         padding: 0;
-        justify-content: center;
+        justify-content: flex-start;
     }
 
-    .sidebar-collapsed .workspace-brand > div {
-        display: none;
-    }
-
-    .sidebar-collapsed .workspace-collapse {
-        position: static;
-        margin-inline: auto;
+    .sidebar-collapsed .workspace-brand > div,
+    .sidebar-collapsed .workspace-nav span,
+    .sidebar-collapsed .workspace-account > div {
+        display: block;
     }
 
     .sidebar-collapsed .workspace-nav {
         justify-content: center;
-        padding: 14px 0;
-    }
-
-    .sidebar-collapsed .workspace-nav span,
-    .sidebar-collapsed .workspace-account > div {
-        display: none;
+        padding: 11px 16px;
     }
 
     .sidebar-collapsed .workspace-account {
-        justify-content: center;
+        justify-content: flex-end;
         padding-inline: 0;
     }
 }
@@ -178,4 +170,296 @@
     .workspace-collapse {
         transition: none;
     }
+}
+
+/* Top-middle horizontal dashboard navigation bar */
+.workspace-sidebar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    min-height: 76px;
+    padding: 12px clamp(18px, 3vw, 48px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    transform: none;
+    transition: none;
+}
+
+.workspace-brand {
+    justify-self: start;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.workspace-collapse,
+.mobile-menu,
+.mobile-close,
+.workspace-overlay {
+    display: none !important;
+}
+
+.workspace-sidebar nav {
+    display: flex;
+    justify-self: center;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.workspace-sidebar nav::-webkit-scrollbar {
+    display: none;
+}
+
+.workspace-nav {
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 11px 16px;
+}
+
+.workspace-sidebar-footer {
+    justify-self: end;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.workspace-account {
+    border: 0;
+    padding: 0;
+    gap: 9px;
+}
+
+.workspace-account svg {
+    width: 18px;
+}
+
+.workspace-account strong,
+.workspace-account small {
+    max-width: 145px;
+}
+
+.workspace-main {
+    margin-left: 0;
+    min-width: 0;
+}
+
+.workspace-page-transition {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    transform-origin: center center;
+    will-change: transform, opacity, filter, border-radius;
+    backface-visibility: hidden;
+}
+
+@media (max-width: 1024px) {
+    .workspace-sidebar {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .workspace-sidebar nav {
+        flex: 1;
+        margin: 0 16px;
+    }
+}
+
+@media (max-width: 900px) {
+    .workspace-sidebar {
+        position: sticky;
+        width: 100%;
+        min-height: 70px;
+        height: auto;
+        transform: none;
+        padding: 10px 16px;
+    }
+
+    .workspace-sidebar nav {
+        justify-content: flex-start;
+        margin: 0 12px;
+    }
+
+    .workspace-sidebar-footer {
+        display: none;
+    }
+
+    .workspace-main {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .workspace-sidebar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px 16px;
+    }
+
+    .workspace-brand {
+        width: 100%;
+    }
+
+    .workspace-sidebar nav {
+        width: 100%;
+        margin: 0;
+        justify-content: flex-start;
+        padding-bottom: 3px;
+    }
+
+    .workspace-nav {
+        min-height: 38px;
+        padding: 9px 13px;
+        font-size: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .workspace-page-transition {
+        will-change: auto;
+    }
+}
+
+/* Desktop mascot controls & bottom-right overlay */
+.mascot-control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.mascot-permissions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mascot-permission-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-family: NemuMono, "DM Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+}
+
+.mascot-permission-pill.is-granted {
+    color: #16a34a;
+    border-color: #16a34a55;
+    background: #16a34a14;
+}
+
+.nemu-workspace[data-theme="dark"] .mascot-permission-pill.is-granted {
+    color: #6ee7b7;
+    border-color: #6ee7b755;
+    background: #6ee7b714;
+}
+
+.mascot-permission-pill.is-denied {
+    color: #dc2626;
+    border-color: #dc262655;
+    background: #dc262614;
+}
+
+.nemu-workspace[data-theme="dark"] .mascot-permission-pill.is-denied {
+    color: #fca5a5;
+    border-color: #fca5a555;
+    background: #fca5a514;
+}
+
+.mascot-feedback {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.mascot-feedback.is-error {
+    color: #dc2626;
+}
+
+.nemu-workspace[data-theme="dark"] .mascot-feedback.is-error {
+    color: #fca5a5;
+}
+
+.mascot-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mascot-actions .workspace-action {
+    margin-top: 4px;
+}
+
+.mascot-spin {
+    animation: mascot-spin 0.9s linear infinite;
+}
+
+@keyframes mascot-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.nemu-desktop-dock {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    width: 240px;
+    height: 240px;
+    z-index: 60;
+    pointer-events: auto;
+    background: transparent;
+}
+
+.nemu-desktop-dock-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+}
+
+.nemu-desktop-dock-close {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    z-index: 2;
+}
+
+.nemu-desktop-dock-close:hover {
+    opacity: 1;
+    background: var(--surface-hover);
 }
