@@ -4,7 +4,7 @@ Tone Neuron is an AI-powered communication coaching platform designed to help us
 
 ## Project Overview
 
-The project is being developed using a modular architecture with a Python backend, PostgreSQL database, Redis caching, and a React-based frontend
+The project is being developed using a modular architecture with a Python backend, PostgreSQL database, Redis caching, and a React-based frontend.
 
 ## Technology Stack
 
