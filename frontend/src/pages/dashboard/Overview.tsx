@@ -36,9 +36,16 @@ export default function Overview() {
                     </div>
 
                     <h1 className="workspace-title">
-                        {user?.display_name
-                            ? `Welcome, ${user.display_name}.`
-                            : "Welcome to NEMU."}
+                        {user?.display_name ? (
+                            <>
+                                Welcome,
+                                <span className="workspace-hero-name">
+                                    {user.display_name}.
+                                </span>
+                            </>
+                        ) : (
+                            "Welcome to NEMU."
+                        )}
                     </h1>
 
                     <p className="workspace-description">
