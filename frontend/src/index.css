@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, "Segoe UI", sans-serif;
+  font-family: "DM Sans", NemuDM, Arial, sans-serif;
+  letter-spacing: -0.015em;
   color: #f8f1eb;
   background: #100d0c;
   font-synthesis: none;

@@ -1,25 +1,26 @@
-﻿body {
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+a,
+button,
+input,
+select,
+textarea {
     font-family: "DM Sans", NemuDM, Arial, sans-serif;
+    letter-spacing: -.015em;
     -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-    font-family: "Space Grotesk", NemuSpace, Arial, sans-serif;
     font-weight: 700;
-    letter-spacing: -.045em;
-}
-
-p {
-    letter-spacing: -.012em;
-}
-
-button,
-input,
-select,
-textarea {
-    font-family: "DM Sans", NemuDM, Arial, sans-serif;
+    letter-spacing: -.025em;
 }
 
 button {
@@ -30,7 +31,7 @@ button {
 dialog h1,
 dialog h2,
 dialog h3 {
-    letter-spacing: -.04em;
+    letter-spacing: -.025em;
 }
 
 dialog label {
