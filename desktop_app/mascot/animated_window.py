@@ -1,4 +1,13 @@
-from PySide6.QtCore import Qt, QTimer, QUrl, QEvent
+from PySide6.QtCore import (
+    Qt,
+    QTimer,
+    QUrl,
+    QEvent,
+    QPoint,
+    QPropertyAnimation,
+    QParallelAnimationGroup,
+    QEasingCurve,
+)
 from PySide6.QtGui import QColor, QCursor
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QMenu
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -87,13 +96,70 @@ class AnimatedMascotWindow(QWidget):
             self.attachment.config["tracking_interval_ms"]
         )
 
+        self._entrance_played = False
+        self._entrance_group = None
+        self.setWindowOpacity(0.0)
         self.reset_position()
+
+    def _target_corner(self):
+        screen = QApplication.primaryScreen()
+
+        if screen is None:
+            return None
+
+        geometry = screen.availableGeometry()
+        margin = self.config["screen_margin"]
+
+        return QPoint(
+            geometry.right() - self.width() - margin + 1,
+            geometry.bottom() - self.height() - margin + 1
+        )
+
+    def play_entrance(self):
+        if self._entrance_played:
+            return
+
+        self._entrance_played = True
+        target = self._target_corner()
+
+        if target is None:
+            self.setWindowOpacity(1.0)
+            return
+
+        start = QPoint(target.x(), target.y() + self.height() // 2)
+        self.move(start)
+        self.setWindowOpacity(0.0)
+
+        pos_anim = QPropertyAnimation(self, b"pos", self)
+        pos_anim.setDuration(680)
+        pos_anim.setStartValue(start)
+        pos_anim.setEndValue(target)
+        pos_anim.setEasingCurve(QEasingCurve.Type.OutBack)
+
+        fade_anim = QPropertyAnimation(self, b"windowOpacity", self)
+        fade_anim.setDuration(380)
+        fade_anim.setStartValue(0.0)
+        fade_anim.setEndValue(1.0)
+        fade_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+
+        group = QParallelAnimationGroup(self)
+        group.addAnimation(pos_anim)
+        group.addAnimation(fade_anim)
+        group.finished.connect(
+            lambda: QTimer.singleShot(120, lambda: self.gesture("wave"))
+        )
+        self._entrance_group = group
+        group.start()
 
     def on_loaded(self, success):
         self.ready = success
 
         if not success:
             print("NEMU page failed to load")
+            self.setWindowOpacity(1.0)
+            return
+
+        self.play_entrance()
 
     def reset_position(self):
         if hasattr(self, "autonomous"):
@@ -102,18 +168,12 @@ class AnimatedMascotWindow(QWidget):
         if hasattr(self, "attachment"):
             self.attachment.detach()
 
-        screen = QApplication.primaryScreen()
+        target = self._target_corner()
 
-        if screen is None:
+        if target is None:
             return
 
-        geometry = screen.availableGeometry()
-        margin = self.config["screen_margin"]
-
-        self.move(
-            geometry.right() - self.width() - margin + 1,
-            geometry.bottom() - self.height() - margin + 1
-        )
+        self.move(target)
 
     def update_pointer(self):
         if not self.ready:
