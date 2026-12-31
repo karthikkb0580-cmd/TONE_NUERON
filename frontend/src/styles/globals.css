@@ -1,5 +1,6 @@
 :root {
-  font-family: Inter, system-ui, sans-serif;
+  font-family: "DM Sans", NemuDM, Arial, sans-serif;
+  letter-spacing: -0.015em;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
